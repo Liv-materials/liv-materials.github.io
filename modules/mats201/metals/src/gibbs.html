@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<!--HEAD-->
+<title>Free Energy and Melting</title>
+<style>
+/*THEME*/
+.zone{font:600 14px var(--font-text)}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div class="crumb">MATS201 · Metals · Phase changes and microstructure</div>
+  <h1>Whichever phase has the lower free energy wins, and the gap between them drives crystallisation</h1>
+  <p class="lede">G = H − TS for each phase. The solid has the lower enthalpy, the liquid the higher entropy, so the two lines cross at T<sub>m</sub>. Move the temperature below T<sub>m</sub> and watch the driving force ΔG grow.</p>
+</div></header>
+
+<main class="band"><div class="wrap main">
+  <section class="stage">
+    <div class="figs" id="figs"></div>
+    <div class="fig tall"><svg id="g" role="img" aria-label="Free energy of solid and liquid against temperature"></svg></div>
+    <div class="legend"><span style="color:var(--cool)"><i></i>Solid G<sub>s</sub></span><span style="color:var(--accent)"><i></i>Liquid G<sub>l</sub></span><span>Dashed: metastable (supercooled liquid or superheated solid)</span></div>
+    <div class="fig short"><svg id="dg" role="img" aria-label="Driving force per unit volume against undercooling"></svg></div>
+    <p class="figcap">Driving force per unit volume, ΔG<sub>v</sub> = ρΔH<sub>f</sub>ΔT/T<sub>m</sub>. This is the quantity that enters classical nucleation theory.</p>
+  </section>
+
+  <aside class="side">
+    <div class="panel">
+      <h3>Metal (data from the slides)</h3>
+      <div class="seg" id="metal">
+        <button data-v="Fe" aria-pressed="true">Fe</button><button data-v="Al">Al</button><button data-v="Cu">Cu</button><button data-v="Mg">Mg</button><button data-v="Zn">Zn</button>
+      </div>
+      <div class="ctl"><label for="T"><span>Temperature T</span> <output id="T-o"></output></label><input type="range" id="T" min="100" max="3600" step="1" value="1500"></div>
+      <div class="ctl"><label for="dH"><span>Enthalpy of fusion ΔH<sub>f</sub></span> <output id="dH-o"></output></label><input type="range" id="dH" min="40" max="500" step="1" value="270"></div>
+      <div class="ctl"><label for="dS"><span>Entropy of fusion ΔS<sub>f</sub></span> <output id="dS-o"></output></label><input type="range" id="dS" min="60" max="600" step="1" value="149"><div class="hint">T<sub>m</sub> is not set directly: it is where the lines cross, ΔH<sub>f</sub>/ΔS<sub>f</sub>.</div></div>
+      <div class="ctl"><label for="Ss"><span>Solid entropy S<sub>s</sub> (slope of G<sub>s</sub>)</span> <output id="Ss-o"></output></label><input type="range" id="Ss" min="0.1" max="3" step="0.05" value="0.3"></div>
+      <label class="check"><input type="checkbox" id="parts"> Show the H and −TS contributions</label>
+      <button id="reset">Reset to metal data</button>
+    </div>
+  </aside>
+</div></main>
+
+<section class="band lower"><div class="wrap cards">
+  <div class="card"><h3>Try this</h3><ol>
+    <li>For Cu, how much undercooling gives ΔG<sub>v</sub> = 1×10<sup>8</sup> J m<sup>−3</sup>? Check your answer against the lower plot.</li>
+    <li>Double ΔS<sub>f</sub> and keep ΔH<sub>f</sub> fixed. Where does T<sub>m</sub> go, and why?</li>
+    <li>Above T<sub>m</sub> the liquid has the higher enthalpy, yet it is stable. Turn on the H and −TS contributions and explain which term wins.</li>
+    <li>Changing S<sub>s</sub> moves both lines but not T<sub>m</sub>. Why does only ΔS<sub>f</sub> matter?</li>
+  </ol></div>
+  <div class="card"><h3>The model</h3>
+    <div class="eq">G<sub>s</sub> = H<sub>s</sub> − TS<sub>s</sub>, &nbsp; G<sub>l</sub> = (H<sub>s</sub> + ΔH<sub>f</sub>) − T(S<sub>s</sub> + ΔS<sub>f</sub>)</div>
+    <div class="eq">G<sub>l</sub> = G<sub>s</sub> ⇒ T<sub>m</sub> = ΔH<sub>f</sub>/ΔS<sub>f</sub></div>
+    <div class="eq">ΔG = G<sub>l</sub> − G<sub>s</sub> ≈ ΔH<sub>f</sub>(T<sub>m</sub> − T)/T<sub>m</sub></div>
+    <p class="note">Per kilogram, with H<sub>s</sub> = 0 as the reference. H and S are taken as constant, so the lines are straight. Real G(T) curves bend because c<sub>P</sub> differs between phases, but the crossing and the sign of ΔG are unchanged.</p></div>
+  <div class="card"><h3>Where this leads</h3>
+    <p>Below T<sub>m</sub> the liquid is metastable: it lowers its free energy by crystallising, but it first has to create a crystal–liquid interface. ΔG<sub>v</sub> from this page is the input to the nucleation barrier in the classical nucleation theory simulation.</p>
+    <p class="note">Densities of the solids and the latent heats come from the thermodynamic data slide (Heat Transfer and Heat Treatment deck).</p></div>
+</div></section>
+
+<script>
+/*KIT*/
+{
+const M = { Fe:{Tm:1811,Hf:270,rho:7900}, Al:{Tm:933,Hf:390,rho:2700}, Cu:{Tm:1356,Hf:200,rho:9000}, Mg:{Tm:923,Hf:360,rho:1700}, Zn:{Tm:693,Hf:112,rho:7200} };
+const st = { metal:'Fe', T:1500, dH:270e3, dS:149, Ss:300, parts:false, X:3600 };
+const g = K.$('#g'), dg = K.$('#dg');
+const Tm = () => st.dH / st.dS;
+const Gs = T => -T * st.Ss;
+const Gl = T => st.dH - T * (st.Ss + st.dS);
+
+function readouts(){
+  const tm = Tm(), d = Gl(st.T) - Gs(st.T), rho = M[st.metal].rho;
+  const phase = st.T < tm ? 'Solid' : st.T > tm ? 'Liquid' : 'Both';
+  K.$('#figs').innerHTML = [
+    ['Melting point T<sub>m</sub>', K.fmt(tm,4), 'K', 'hot'],
+    ['Stable phase at T', phase, '', ''],
+    ['G<sub>l</sub> − G<sub>s</sub>', K.fmt(d/1e3,3), 'kJ kg⁻¹', d>0?'cold':'hot'],
+    ['Driving force |ΔG<sub>v</sub>|', K.fmt(Math.abs(d)*rho,3), 'J m⁻³', '']
+  ].map(([k,v,u,c])=>`<div class="fv ${c}"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div></div>`).join('');
+}
+
+function drawG(){
+  const tm = Tm(), xs = K.range(0, st.X, 121);
+  const all = xs.flatMap(T => [Gs(T), Gl(T)]).concat(st.parts ? [st.dH, 0, -st.X*(st.Ss+st.dS)] : []);
+  const lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo) * 0.06;
+  const f = K.frame(g, { x:[0,st.X], y:[(lo-pad)/1e3,(hi+pad)/1e3], xlab:'Temperature T (K)', ylab:'Free energy G (kJ kg⁻¹)' });
+  const P = (fn, a, b, dash) => K.path(f, K.range(a, b, 60).map(T => [T, fn(T)/1e3]), `stroke-width="${dash?2:3}" ${dash?'stroke-dasharray="6 5"':''}`);
+  let s = '';
+  const xm = f.sx(Math.min(tm, st.X));
+  s += `<rect x="${f.x0}" y="${f.y1}" width="${Math.max(0,xm-f.x0)}" height="${f.ih}" fill="var(--cool-soft)" opacity=".55"/>`;
+  s += `<rect x="${xm}" y="${f.y1}" width="${Math.max(0,f.x1-xm)}" height="${f.ih}" fill="var(--accent-soft)" opacity=".55"/>`;
+  s += K.axes(f);
+  if (st.parts){
+    s += K.path(f, [[0,0],[st.X,0]], 'stroke="var(--cool)" stroke-width="1.5" stroke-dasharray="2 4"');
+    s += K.path(f, [[0,st.dH/1e3],[st.X,st.dH/1e3]], 'stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="2 4"');
+    s += `<text class="lbl" x="${f.x1-6}" y="${f.sy(0)-6}" text-anchor="end" fill="var(--cool)">H<tspan baseline-shift="sub" font-size="10">s</tspan> = 0</text>`;
+    s += `<text class="lbl" x="${f.x1-6}" y="${f.sy(st.dH/1e3)-6}" text-anchor="end" fill="var(--accent)">H<tspan baseline-shift="sub" font-size="10">l</tspan> = ΔH<tspan baseline-shift="sub" font-size="10">f</tspan></text>`;
+  }
+  s += `<g stroke="var(--cool)">${P(Gs,0,Math.min(tm,st.X))}${tm<st.X?P(Gs,tm,st.X,1):''}</g>`;
+  s += `<g stroke="var(--accent)">${tm>0?P(Gl,0,Math.min(tm,st.X),1):''}${tm<st.X?P(Gl,tm,st.X):''}</g>`;
+  if (tm < st.X){ const y = f.sy(Gs(tm)/1e3);
+    s += `<circle cx="${xm}" cy="${y}" r="5" fill="var(--ink)"/><line x1="${xm}" x2="${xm}" y1="${y}" y2="${f.y0}" stroke="var(--ink)" stroke-width="1" opacity=".5"/><text class="lbl" x="${xm+6}" y="${f.y0-8}">T<tspan baseline-shift="sub" font-size="10">m</tspan> = ${K.fmtT(tm,4)} K</text>`; }
+  const X = f.sx(st.T), y1 = f.sy(Gs(st.T)/1e3), y2 = f.sy(Gl(st.T)/1e3);
+  s += `<line x1="${X}" x2="${X}" y1="${f.y1}" y2="${f.y0}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/>`;
+  s += `<line x1="${X}" x2="${X}" y1="${y1}" y2="${y2}" stroke="var(--ink)" stroke-width="4"/>`;
+  s += `<circle cx="${X}" cy="${y1}" r="4.5" fill="var(--cool)"/><circle cx="${X}" cy="${y2}" r="4.5" fill="var(--accent)"/>`;
+  const lx = X + (X > f.x0 + f.iw*0.7 ? -10 : 10), anc = X > f.x0 + f.iw*0.7 ? 'end' : 'start';
+  s += `<text class="lbl" x="${lx}" y="${(y1+y2)/2+4}" text-anchor="${anc}" font-weight="700">ΔG = ${K.fmtT((Gl(st.T)-Gs(st.T))/1e3,3)} kJ kg⁻¹</text>`;
+  if (xm - f.x0 > 110) s += `<text class="zone lbl" x="${f.x0+10}" y="${f.y1+20}" fill="var(--cool)">Solid stable</text>`;
+  if (f.x1 - xm > 110) s += `<text class="zone lbl" x="${f.x1-10}" y="${f.y1+20}" text-anchor="end" fill="var(--accent)">Liquid stable</text>`;
+  g.innerHTML = s;
+}
+
+function drawDG(){
+  const tm = Tm(), rho = M[st.metal].rho, dTmax = Math.max(50, Math.min(tm, 1500));
+  const k = rho * st.dH / tm, ymax = k * dTmax;
+  const f = K.frame(dg, { x:[0,dTmax], y:[0, ymax*1.08], xlab:'Undercooling ΔT = T<tspan baseline-shift="sub" font-size="10">m</tspan> − T (K)', ylab:'ΔG<tspan baseline-shift="sub" font-size="10">v</tspan> (J m⁻³)', m:{l:76} });
+  let s = K.axes(f, { yf: v => K.fmtT(v,2) });
+  s += K.path(f, [[0,0],[dTmax, ymax]], 'stroke="var(--accent)" stroke-width="3"');
+  const dT = tm - st.T;
+  if (dT > 0 && dT <= dTmax){ const X=f.sx(dT), Y=f.sy(k*dT);
+    s += `<circle cx="${X}" cy="${Y}" r="5" fill="var(--ink)"/><text class="lbl" x="${X+8}" y="${Y+16}">${K.fmtT(k*dT,3)} J m⁻³ at ΔT = ${K.fmtT(dT,3)} K</text>`; }
+  else s += `<text class="lbl" x="${f.x0+12}" y="${f.y1+20}" fill="var(--muted)">${dT<=0?'T is above Tm: no driving force for crystallisation':'Undercooling is off this scale'}</text>`;
+  dg.innerHTML = s;
+}
+const draw = () => { readouts(); drawG(); drawDG(); };
+
+const sT = K.slider('T', v => { st.T = v; draw(); }, v => `${v} K`);
+const sH = K.slider('dH', v => { st.dH = v*1e3; draw(); }, v => `${v} kJ kg⁻¹`);
+const sS = K.slider('dS', v => { st.dS = v; draw(); }, v => `${v} J kg⁻¹ K⁻¹`);
+const sSs = K.slider('Ss', v => { st.Ss = v*1e3; draw(); }, v => `${v.toFixed(2)} kJ kg⁻¹ K⁻¹`);
+function load(m){ st.metal = m; const d = M[m]; st.X = Math.ceil(d.Tm*2/100)*100; sT.el.max = st.X; sH.set(d.Hf); sS.set(Math.round(d.Hf*1e3/d.Tm)); sT.set(Math.round(d.Tm*0.83)); }
+const setSeg = K.seg('metal', load);
+K.$('#parts').addEventListener('change', e => { st.parts = e.target.checked; draw(); });
+K.$('#reset').addEventListener('click', () => load(st.metal));
+sSs.upd(); load('Fe');
+K.watch(g, drawG); K.watch(dg, drawDG);
+}
+</script>
+</body>
+</html>

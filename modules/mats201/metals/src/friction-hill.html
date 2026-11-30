@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<!--HEAD-->
+<title>Friction Hill in Forging and Rolling</title>
+<style>
+/*THEME*/
+.side h3{margin-top:4px}
+hr{border:0;border-top:1px solid var(--rule);margin:16px 0}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div class="crumb">MATS201 · Metals · Forming processes</div>
+  <h1>Friction piles pressure up towards the centre of the die, and wide, thin workpieces pay the most</h1>
+  <p class="lede">Friction at the tooling holds back the metal's sideways flow, so the pressure needed to keep it yielding climbs from Y at the edges to a peak in the middle: the friction hill. Its height depends on μ and on the aspect ratio a/h.</p>
+</div></header>
+
+<main class="band"><div class="wrap main">
+  <section class="stage">
+    <div class="figs" id="figs"></div>
+    <div class="fig tall"><svg id="fg" role="img" aria-label="Open-die forging with the pressure distribution drawn above the top die"></svg></div>
+    <h2 style="margin-top:6px">Hot rolling</h2>
+    <div class="figs" id="figs2"></div>
+    <div class="fig"><svg id="rl" role="img" aria-label="Roll gap and pressure along the contact length"></svg></div>
+    <div class="flag" id="warn" hidden></div>
+  </section>
+
+  <aside class="side">
+    <div class="panel">
+      <h3>Average pressure formula</h3>
+      <div class="seg" id="form"><button data-v="exact" aria-pressed="true">Exact friction hill</button><button data-v="lin">Linearised</button></div>
+      <p class="note" id="fnote"></p>
+      <hr>
+      <h3>Forging (plane strain, flat dies)</h3>
+      <div class="seg"><button id="ex1" class="primary">Slide example: steel billet</button></div>
+      <div class="ctl"><label for="mu"><span>Friction coefficient μ</span> <output id="mu-o"></output></label><input type="range" id="mu" min="0" max="0.6" step="0.01" value="0.4"></div>
+      <div class="ctl"><label for="a2"><span>Width 2a</span> <output id="a2-o"></output></label><input type="range" id="a2" min="5" max="200" step="1" value="40"></div>
+      <div class="ctl"><label for="h"><span>Height h</span> <output id="h-o"></output></label><input type="range" id="h" min="2" max="100" step="1" value="60"></div>
+      <div class="ctl"><label for="L"><span>Length in z</span> <output id="L-o"></output></label><input type="range" id="L" min="10" max="400" step="5" value="200"></div>
+      <div class="ctl"><label for="Y"><span>Mean flow stress Y</span> <output id="Y-o"></output></label><input type="range" id="Y" min="20" max="400" step="5" value="180"></div>
+      <hr>
+      <h3>Rolling</h3>
+      <div class="seg"><button id="ex2" class="primary">Slide example: 3 mm sheet</button></div>
+      <div class="ctl"><label for="D"><span>Work-roll diameter</span> <output id="D-o"></output></label><input type="range" id="D" min="50" max="1000" step="10" value="200"></div>
+      <div class="ctl"><label for="h0"><span>Starting thickness</span> <output id="h0-o"></output></label><input type="range" id="h0" min="0.5" max="50" step="0.1" value="3"></div>
+      <div class="ctl"><label for="dh"><span>Thickness reduction</span> <output id="dh-o"></output></label><input type="range" id="dh" min="0.05" max="20" step="0.05" value="1"></div>
+      <div class="ctl"><label for="mur"><span>Friction μ (rolls)</span> <output id="mur-o"></output></label><input type="range" id="mur" min="0" max="0.6" step="0.01" value="0.3"></div>
+      <div class="ctl"><label for="Yr"><span>Sheet yield stress Y</span> <output id="Yr-o"></output></label><input type="range" id="Yr" min="20" max="400" step="5" value="200"></div>
+    </div>
+  </aside>
+</div></main>
+
+<section class="band lower"><div class="wrap cards">
+  <div class="card"><h3>Try this</h3><ol>
+    <li>Slide example: work out the forging load for μ = 0.4 and μ = 0. How much of the load goes into overcoming friction? Name two ways to reduce μ in practice.</li>
+    <li>Keep the cross-sectional area fixed but make the billet wider and flatter. Why does the load climb so steeply? Relate this to why thin sections are hard to forge.</li>
+    <li>Rolling: halve the roll diameter. What happens to the contact length and the pressure? This is why work rolls are small and backed up by larger rolls.</li>
+    <li>Increase the reduction per pass. Why does the slide recommend several small passes?</li>
+  </ol></div>
+  <div class="card"><h3>The model</h3>
+    <div class="eq">p(x) = Y exp[2μ(a − |x|)/h]</div>
+    <div class="eq">P̄ = Y · (h/2μa) · (e<sup>2μa/h</sup> − 1) &nbsp; or &nbsp; P̄ ≈ Y(1 + μa/h)</div>
+    <div class="eq">Forging load F = P̄ · 2a · L</div>
+    <div class="eq">Rolling: contact length ℓ = √(rΔh), a = ℓ/2, h = mean thickness</div>
+    <p class="note">This is slab analysis under the slide's assumptions: plane strain, no redundant work, hot working with constant Y, Coulomb friction and Tresca yield. Rolling is treated as a short forging over the contact length, with the neutral point at mid-arc.</p></div>
+  <div class="card"><h3>Check against the slides</h3>
+    <p class="note">The rolling pressure equation on the slide did not come through in the text, and slide-based texts state it in slightly different forms. Choose "Exact" or "Linearised" to match the one you teach. In the forging example the two differ by about 1%, but in the rolling example they differ by about 20%, because μa/h is larger there.</p>
+    <p class="note">If μp would exceed the shear yield stress k = Y/2, the surface sticks rather than slides, and the real hill is lower than drawn. The page warns you when that happens.</p></div>
+</div></section>
+
+<script>
+/*KIT*/
+{
+const st = { form:'exact', mu:0.4, a:0.2, h:0.6, L:2, Y:180, D:0.2, h0:0.003, dh:0.001, mur:0.3, Yr:200 };
+const $ = K.$, fg = $('#fg'), rl = $('#rl');
+const Pbar = (Y, mu, a, h) => { const q = 2*mu*a/h; if (st.form === 'lin') return Y*(1 + mu*a/h); return q < 1e-9 ? Y : Y*(Math.exp(q)-1)/q; };
+const Pex = (Y, mu, a, h) => { const q = 2*mu*a/h; return q < 1e-9 ? Y : Y*(Math.exp(q)-1)/q; };
+const Plin = (Y, mu, a, h) => Y*(1 + mu*a/h);
+const roll = () => { const r = st.D/2, l = Math.sqrt(r*st.dh), h1 = st.h0 - st.dh, hm = (st.h0 + h1)/2; return { r, l, h1, hm, a:l/2 }; };
+function readouts(){
+  const P = Pbar(st.Y, st.mu, st.a, st.h), F = P*2*st.a*st.L, F0 = st.Y*2*st.a*st.L;
+  $('#figs').innerHTML = [['a/h', K.fmt(st.a/st.h,3), '', ''], ['Peak pressure', K.fmt(st.Y*Math.exp(2*st.mu*st.a/st.h),3), 'MPa', ''], ['Average pressure P̄', K.fmt(P,4), 'MPa', 'hot'],
+    ['Forging load', K.fmt(F,4), 'MN', 'hot'], ['Load with μ = 0', K.fmt(F0,4), 'MN', 'cold']]
+    .map(([k,v,u,c])=>`<div class="fv ${c}"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div></div>`).join('');
+  const R = roll(), Pr = Pbar(st.Yr, st.mur, R.a, R.hm);
+  $('#figs2').innerHTML = [['Contact length √(rΔh)', K.fmt(R.l*1000,3), 'mm', ''], ['Exit thickness', K.fmt(R.h1*1000,3), 'mm', ''],
+    ['P̄ exact', K.fmt(Pex(st.Yr, st.mur, R.a, R.hm),3), 'MPa', st.form==='exact'?'hot':''], ['P̄ linearised', K.fmt(Plin(st.Yr, st.mur, R.a, R.hm),3), 'MPa', st.form==='lin'?'hot':''],
+    ['Roll force per width', K.fmt(Pr*R.l,3), 'MN m⁻¹', 'cold']]
+    .map(([k,v,u,c])=>`<div class="fv ${c}"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div></div>`).join('');
+  const stickF = st.mu*st.Y*Math.exp(2*st.mu*st.a/st.h) > st.Y/2, stickR = st.mur*st.Yr*Math.exp(2*st.mur*R.a/R.hm) > st.Yr/2;
+  $('#warn').hidden = !(stickF || stickR);
+  $('#warn').textContent = `Sticking friction: ${[stickF?'forging':'', stickR?'rolling':''].filter(Boolean).join(' and ')}. Near the centre μp exceeds k = Y/2, so the surface sticks rather than slides, and the real peak pressure is lower than this model shows.`;
+  $('#fnote').innerHTML = st.form === 'exact' ? 'Averages the exponential hill exactly.' : 'First-order expansion, P̄ ≈ Y(1 + μa/h). Accurate only when μa/h is small.';
+}
+function hill(svg, cx, base, half, peakPx, Y, mu, a, h, scaleP){ // draws hill path above baseline, centred at cx
+  const n = 80; let d = `M${cx-half},${base}`;
+  for (let i=0;i<=n;i++){ const xr = -1 + 2*i/n, p = Y*Math.exp(2*mu*a*(1-Math.abs(xr))/h); d += `L${(cx + xr*half).toFixed(1)},${(base - p*scaleP).toFixed(1)}`; }
+  return d + `L${cx+half},${base}Z`;
+}
+function drawFG(){
+  const W = fg.clientWidth, H = fg.clientHeight, top = 34, hillH = H*0.36, gap = 14, dieT = 16;
+  const availW = W*0.62, availH = H - top - hillH - gap - 2*dieT - 40, sc = Math.min(availW/(2*st.a), availH/st.h);
+  const ww = 2*st.a*sc, hh = st.h*sc, cx = W/2, yTop = top + hillH + gap + dieT, yBot = yTop + hh;
+  const peak = st.Y*Math.exp(2*st.mu*st.a/st.h), P = Pbar(st.Y, st.mu, st.a, st.h), scaleP = (hillH-18)/Math.max(peak, st.Y*1.4);
+  const base = top + hillH;
+  let s = `<path d="${hill(fg, cx, base, ww/2, 0, st.Y, st.mu, st.a, st.h, scaleP)}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3"/>`;
+  s += `<line x1="${cx-ww/2-30}" x2="${cx+ww/2+30}" y1="${base}" y2="${base}" stroke="var(--ink)"/>`;
+  s += `<line x1="${cx-ww/2}" x2="${cx+ww/2}" y1="${base - st.Y*scaleP}" y2="${base - st.Y*scaleP}" stroke="var(--muted)" stroke-dasharray="5 4"/>`;
+  s += `<text class="lbl" x="${cx+ww/2+8}" y="${base - st.Y*scaleP + 4}" fill="var(--muted)">Y = ${st.Y} MPa</text>`;
+  s += `<line x1="${cx-ww/2}" x2="${cx+ww/2}" y1="${base - P*scaleP}" y2="${base - P*scaleP}" stroke="var(--cool)" stroke-width="2"/>`;
+  s += `<text class="lbl" x="${cx-ww/2-8}" y="${base - P*scaleP + 4}" text-anchor="end" fill="var(--cool)" font-weight="700">P̄ = ${K.fmtT(P,4)} MPa</text>`;
+  s += `<text class="lbl" x="${cx}" y="${base - peak*scaleP - 8}" text-anchor="middle" font-weight="700">${K.fmtT(peak,4)} MPa</text>`;
+  s += `<text x="${cx-ww/2-30}" y="${top-12}" font-weight="700">Pressure on the top die, p(x)</text>`;
+  const die = y => `<rect x="${cx-ww/2-40}" y="${y}" width="${ww+80}" height="${dieT}" fill="var(--p-dark)"/>`;
+  s += die(yTop - dieT) + die(yBot);
+  const gr = `fill="${K.heat(0.72)}"`; s += `<rect x="${cx-ww/2}" y="${yTop}" width="${ww}" height="${hh}" ${gr} stroke="var(--ink)" stroke-width="1.5"/>`;
+  s += `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--ink)"/></marker></defs>`;
+  if (st.mu > 0) [-1,1].forEach(sg => { [yTop+7, yBot-7].forEach(y => { const x1 = cx + sg*ww*0.42, x2 = cx + sg*ww*0.22;
+    s += `<line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar)"/>`; }); });
+  [-1,1].forEach(sg => s += `<line x1="${cx + sg*(ww/2+6)}" x2="${cx + sg*(ww/2+34)}" y1="${(yTop+yBot)/2}" y2="${(yTop+yBot)/2}" stroke="var(--accent)" stroke-width="3" marker-end="url(#ar)"/>`);
+  s += `<text class="lbl" x="${cx}" y="${(yTop+yBot)/2+5}" text-anchor="middle" font-weight="700" fill="#2b0d00">billet ${K.fmtT(st.a*200,3)} × ${K.fmtT(st.h*100,3)} cm</text>`;
+  if (st.mu > 0) s += `<text class="lbl" x="${cx}" y="${yBot+dieT+18}" text-anchor="middle" fill="var(--muted)">black arrows: friction on the billet, opposing outward flow (orange)</text>`;
+  fg.innerHTML = s;
+}
+function drawRL(){
+  const W = rl.clientWidth, H = rl.clientHeight, R = roll(), sch = Math.min(W*0.42, 300);
+  let s = '';
+  // schematic (not to scale)
+  const cx = 20 + sch/2, cy = H/2, rr = Math.min(sch*0.42, H*0.36), gapPx = 10 + 18*R.h1/st.h0, inPx = 10 + 18;
+  s += `<circle cx="${cx}" cy="${cy - gapPx/2 - rr}" r="${rr}" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><circle cx="${cx}" cy="${cy + gapPx/2 + rr}" r="${rr}" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>`;
+  const xin = cx - Math.sqrt(Math.max(0, rr*rr - (rr - (inPx-gapPx)/2)**2));
+  s += `<path d="M10,${cy-inPx/2} L${xin},${cy-inPx/2} Q${cx-8},${cy-gapPx/2} ${cx},${cy-gapPx/2} L${20+sch},${cy-gapPx/2} L${20+sch},${cy+gapPx/2} L${cx},${cy+gapPx/2} Q${cx-8},${cy+gapPx/2} ${xin},${cy+inPx/2} L10,${cy+inPx/2}Z" fill="${K.heat(0.72)}" stroke="var(--ink)"/>`;
+  s += `<text x="12" y="${H-8}" font-size="12" fill="var(--muted)">schematic, not to scale</text><text x="${cx}" y="${cy-gapPx/2-2*rr-8 > 12 ? cy-gapPx/2-2*rr-8 : 16}" text-anchor="middle" font-size="13" font-weight="700">D = ${Math.round(st.D*1000)} mm</text>`;
+  // pressure along contact length
+  const x0 = 40 + sch, frameW = W - x0 - 18; if (frameW < 120){ rl.innerHTML = s; return; }
+  const peak = st.Yr*Math.exp(2*st.mur*R.a/R.hm), P = Pbar(st.Yr, st.mur, R.a, R.hm);
+  const m = { l:x0+44, r:18, t:22, b:46 }, iw = W - m.l - m.r, ih = H - m.t - m.b, smax = Math.max(peak, st.Yr*1.4)*1.08;
+  const sx = v => m.l + v/(R.l*1000)*iw, sy = v => m.t + ih - v/smax*ih;
+  let d = `M${sx(0)},${sy(0)}`; for (let i=0;i<=80;i++){ const xr = i/80, p = st.Yr*Math.exp(2*st.mur*R.a*(1-Math.abs(2*xr-1))/R.hm); d += `L${sx(xr*R.l*1000).toFixed(1)},${sy(p).toFixed(1)}`; }
+  s += `<path d="${d}L${sx(R.l*1000)},${sy(0)}Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3"/>`;
+  s += `<path d="M${m.l},${m.t}V${m.t+ih}H${m.l+iw}" fill="none" stroke="var(--ink)"/>`;
+  K.nice(0, smax, 4).forEach(v => s += `<text class="tk" x="${m.l-6}" y="${sy(v)+4}" text-anchor="end">${v}</text>`);
+  K.nice(0, R.l*1000, 4).forEach(v => s += `<text class="tk" x="${sx(v)}" y="${m.t+ih+18}" text-anchor="middle">${K.fmtT(v,3)}</text>`);
+  s += `<text class="al" x="${m.l+iw/2}" y="${H-8}" text-anchor="middle">Distance along contact from entry (mm)</text><text class="al" transform="translate(${m.l-38},${m.t+ih/2}) rotate(-90)" text-anchor="middle">p (MPa)</text>`;
+  s += `<line x1="${m.l}" x2="${m.l+iw}" y1="${sy(P)}" y2="${sy(P)}" stroke="var(--cool)" stroke-width="2"/><text class="lbl" x="${m.l+6}" y="${sy(P)-6}" fill="var(--cool)" font-weight="700">P̄ = ${K.fmtT(P,3)} MPa</text>`;
+  s += `<line x1="${sx(R.l*500)}" x2="${sx(R.l*500)}" y1="${sy(peak)}" y2="${m.t+ih}" stroke="var(--ink)" stroke-dasharray="3 3"/><text class="lbl" x="${sx(R.l*500)+6}" y="${sy(peak)+16}">neutral point</text>`;
+  rl.innerHTML = s;
+}
+let raf = 0; const draw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { readouts(); drawFG(); drawRL(); }); };
+const S = (id, k, show, f = v => v) => K.slider(id, v => { st[k] = f(v); draw(); }, show);
+const sMu = S('mu','mu', v => v.toFixed(2)), sA = S('a2','a', v => `${v} cm`, v => v/200), sH = S('h','h', v => `${v} cm`, v => v/100), sL = S('L','L', v => `${v} cm`, v => v/100), sY = S('Y','Y', v => `${v} MPa`);
+const sD = S('D','D', v => `${v} mm`, v => v/1000), sH0 = S('h0','h0', v => `${v.toFixed(1)} mm`, v => v/1000), sDh = S('dh','dh', v => `${v.toFixed(2)} mm`, v => v/1000), sMr = S('mur','mur', v => v.toFixed(2)), sYr = S('Yr','Yr', v => `${v} MPa`);
+sH0.el.addEventListener('input', () => { sDh.el.max = (+sH0.el.value*0.6).toFixed(2); if (+sDh.el.value > +sDh.el.max) sDh.set(+sDh.el.max); });
+K.seg('form', v => { st.form = v; draw(); });
+$('#ex1').addEventListener('click', () => { sA.set(40); sH.set(60); sL.set(200); sY.set(180); sMu.set(0.4); });
+$('#ex2').addEventListener('click', () => { sD.set(200); sH0.set(3); sDh.set(1); sMr.set(0.3); sYr.set(200); });
+[sMu,sA,sH,sL,sY,sD,sH0,sDh,sMr,sYr].forEach(x => x.upd()); draw();
+K.watch(fg, draw); K.watch(rl, draw);
+}
+</script>
+</body>
+</html>

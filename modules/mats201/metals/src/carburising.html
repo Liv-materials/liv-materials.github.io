@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<!--HEAD-->
+<title>Carburising Case Depth</title>
+<style>
+/*THEME*/
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div class="crumb">MATS201 · Metals · Surface finishing · links to Heat transfer</div>
+  <h1>Carbon diffuses in by the same erf law as heat, only far more slowly</h1>
+  <p class="lede">Hot steel sits in a carbon-rich atmosphere, so the surface is held at C<sub>s</sub> while carbon diffuses inwards. The case depth grows with √(Dt), and D rises steeply with temperature. That is the trade-off between furnace time and furnace temperature.</p>
+</div></header>
+
+<main class="band"><div class="wrap main">
+  <section class="stage">
+    <div class="figs" id="figs"></div>
+    <div class="fig tall"><svg id="cx" role="img" aria-label="Carbon content against depth"></svg></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>C(x) after the chosen time</span><span><i style="background:var(--muted)"></i>After t/4 and t/2</span><span><i style="background:var(--cool)"></i>Target carbon for the case</span></div>
+    <div class="row2">
+      <div><div class="fig short"><svg id="dt" role="img" aria-label="Diffusion coefficient against temperature"></svg></div><p class="figcap" style="margin-top:6px">D for carbon in austenite against temperature, log scale.</p></div>
+      <div class="panel" style="align-self:start"><h3>Same maths as heat flow</h3>
+        <table><thead><tr><th>Heat flow</th><th>Carburising</th></tr></thead><tbody>
+          <tr><td>Temperature T</td><td>Carbon content C</td></tr>
+          <tr><td>α = κ/ρc<sub>P</sub></td><td>D = D<sub>0</sub>e<sup>−Q/RT</sup></td></tr>
+          <tr><td>Fourier: q = −κ dT/dx</td><td>Fick: J = −D dC/dx</td></tr>
+          <tr><td>∂T/∂t = α ∂²T/∂x²</td><td>∂C/∂t = D ∂²C/∂x²</td></tr>
+          <tr><td colspan="2" style="text-align:center">(X − X<sub>s</sub>)/(X<sub>0</sub> − X<sub>s</sub>) = erf(x/2√(·t))</td></tr>
+        </tbody></table>
+        <p class="note" style="margin-top:8px">For steel α ≈ 10⁻⁵ m² s⁻¹, while D ≈ 10⁻¹¹ m² s⁻¹. Heat travels a millimetre in milliseconds; carbon needs about an hour.</p></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="panel">
+      <div class="ctl"><label for="T"><span>Carburising temperature</span> <output id="T-o"></output></label><input type="range" id="T" min="850" max="1050" step="5" value="925"></div>
+      <div class="ctl"><label for="t"><span>Time</span> <output id="t-o"></output></label><input type="range" id="t" min="-0.7" max="1.6" step="any" value="0.602"></div>
+      <div class="ctl"><label for="Cs"><span>Surface carbon C<sub>s</sub></span> <output id="Cs-o"></output></label><input type="range" id="Cs" min="0.6" max="1.3" step="0.01" value="1.0"></div>
+      <div class="ctl"><label for="C0"><span>Steel carbon C<sub>0</sub></span> <output id="C0-o"></output></label><input type="range" id="C0" min="0.05" max="0.4" step="0.01" value="0.2"></div>
+      <div class="ctl"><label for="Ct"><span>Case defined at</span> <output id="Ct-o"></output></label><input type="range" id="Ct" min="0.25" max="0.9" step="0.01" value="0.4"></div>
+      <div class="ctl"><label for="xd"><span>Case depth wanted</span> <output id="xd-o"></output></label><input type="range" id="xd" min="0.2" max="3" step="0.05" value="1"></div>
+      <div class="seg"><button id="play" class="primary">Play the furnace cycle</button></div>
+      <p class="note">D<sub>0</sub> = 2.3×10<sup>−5</sup> m² s⁻¹ and Q = 148 kJ mol⁻¹ for carbon in γ-iron (Callister, Table 5.2). Carburising is done in austenite, above about 850 °C.</p>
+    </div>
+  </aside>
+</div></main>
+
+<section class="band lower"><div class="wrap cards">
+  <div class="card"><h3>Try this</h3><ol>
+    <li>At 925 °C, how long does it take to reach a 1 mm case? How long for 2 mm? Explain the ratio.</li>
+    <li>Raise the temperature by 50 °C. By what factor does D change, and how much furnace time is saved for a 1 mm case?</li>
+    <li>Why not carburise at 1050 °C every time? Think about austenite grain growth and the core's toughness.</li>
+    <li>After carburising, the part is quenched. Use the profile to predict which layer becomes high-carbon martensite and which stays tough.</li>
+  </ol></div>
+  <div class="card"><h3>The model</h3>
+    <div class="eq">(C − C<sub>s</sub>)/(C<sub>0</sub> − C<sub>s</sub>) = erf(x / 2√(Dt))</div>
+    <div class="eq">D = D<sub>0</sub> exp(−Q/RT)</div>
+    <div class="eq">x<sub>case</sub> = 2√(Dt) · erf<sup>−1</sup>[(C<sub>case</sub> − C<sub>s</sub>)/(C<sub>0</sub> − C<sub>s</sub>)]</div>
+    <p class="note">Assumes a constant surface carbon content, constant D (independent of carbon content), and a part thick enough to count as semi-infinite.</p></div>
+  <div class="card"><h3>Where it sits in the module</h3>
+    <p>Carburising is covered qualitatively in the Surface Finishing slides, and case hardening appears in both the Heat Treatment and Surface Finishing decks. Using the heat-flow erf solution here makes the link explicit and gives students a second use of the same calculation.</p></div>
+</div></section>
+
+<script>
+/*KIT*/
+{
+const D0 = 2.3e-5, Q = 148e3, R = 8.314;
+const st = { T:925, t:4*3600, Cs:1.0, C0:0.2, Ct:0.4, xd:1e-3, anim:0 };
+const $ = K.$, cx = $('#cx'), dtp = $('#dt');
+const D = T => D0*Math.exp(-Q/(R*(T+273.15)));
+const C = (x, t) => st.Cs + (st.C0 - st.Cs)*K.erf(x/(2*Math.sqrt(D(st.T)*t)));
+const tF = s => s < 3600 ? K.fmt(s/60,3)+' min' : K.fmt(s/3600,3)+' h';
+const caseX = t => { const r = (st.Ct - st.Cs)/(st.C0 - st.Cs); return r > 0 && r < 1 ? 2*Math.sqrt(D(st.T)*t)*K.erfinv(r) : NaN; };
+const timeFor = x => { const r = (st.Ct - st.Cs)/(st.C0 - st.Cs); if (!(r > 0 && r < 1)) return NaN; const z = K.erfinv(r); return (x/(2*z))**2/D(st.T); };
+function readouts(){
+  const xc = caseX(st.t);
+  $('#figs').innerHTML = [['D at T', K.fmt(D(st.T),3), 'm² s⁻¹', ''], ['2√(Dt)', K.fmt(2*Math.sqrt(D(st.T)*st.t)*1000,3), 'mm', ''],
+    [`Case depth (C ≥ ${st.Ct.toFixed(2)})`, isFinite(xc) ? K.fmt(xc*1000,3) : '—', 'mm', 'hot'], [`Time for ${K.fmt(st.xd*1000,3)} mm case`, isFinite(timeFor(st.xd)) ? tF(timeFor(st.xd)) : '—', '', 'cold'],
+    ['D(T + 50 °C) / D(T)', K.fmt(D(st.T+50)/D(st.T),3), '×', '']]
+    .map(([k,v,u,c])=>`<div class="fv ${c}"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div></div>`).join('');
+}
+function drawCX(){
+  const xmax = Math.max(3e-3, 1.4*Math.max(caseX(st.t)||0, st.xd)), strip = 44;
+  const f = K.frame(cx, { x:[0, xmax*1000], y:[0, Math.max(1.4, st.Cs*1.1)], xlab:'Depth below surface x (mm)', ylab:'Carbon content (wt% C)', m:{t:strip+22} });
+  let s = '';
+  const n = 90, w = f.iw/n; for (let i=0;i<n;i++){ const c = C((i+0.5)/n*xmax, st.t), g = Math.round(235 - (c-0.05)/1.2*170);
+    s += `<rect x="${(f.x0+i*w).toFixed(1)}" y="10" width="${(w+0.6).toFixed(1)}" height="${strip}" fill="rgb(${g},${g},${g+4})"/>`; }
+  s += `<rect x="${f.x0}" y="10" width="${f.iw}" height="${strip}" fill="none" stroke="var(--ink)"/><text x="${f.x1-8}" y="${10+strip/2+5}" text-anchor="end" font-weight="700" fill="#222">section after ${tF(st.t)}, darker = more carbon</text>`;
+  s += K.axes(f);
+  [st.t/4, st.t/2].forEach(t => s += K.path(f, K.range(0, xmax, 160).map(x => [x*1000, C(x,t)]), 'stroke="var(--muted)" stroke-width="1.6"'));
+  s += K.path(f, K.range(0, xmax, 200).map(x => [x*1000, C(x, st.t)]), 'stroke="var(--accent)" stroke-width="3.5"');
+  s += `<line x1="${f.x0}" x2="${f.x1}" y1="${f.sy(st.Ct)}" y2="${f.sy(st.Ct)}" stroke="var(--cool)" stroke-dasharray="6 4" stroke-width="2"/>`;
+  s += `<line x1="${f.x0}" x2="${f.x1}" y1="${f.sy(0.76)}" y2="${f.sy(0.76)}" stroke="var(--muted)" stroke-dasharray="2 4"/><text class="lbl" x="${f.x1-6}" y="${f.sy(0.76)-6}" text-anchor="end" fill="var(--muted)">0.76 wt%, eutectoid</text>`;
+  const xc = caseX(st.t);
+  if (isFinite(xc) && xc < xmax){ const X = f.sx(xc*1000), Y = f.sy(st.Ct);
+    s += `<line x1="${X}" x2="${X}" y1="${Y}" y2="${f.y0}" stroke="var(--cool)" stroke-width="2"/><circle cx="${X}" cy="${Y}" r="6" fill="var(--cool)"/>`;
+    s += `<text class="lbl" x="${X+8}" y="${Y-10}" font-weight="700" fill="var(--cool)">case depth ${K.fmtT(xc*1000,3)} mm</text>`; }
+  const Xd = f.sx(st.xd*1000); s += `<line x1="${Xd}" x2="${Xd}" y1="${f.y1}" y2="${f.y0}" stroke="var(--ink)" stroke-dasharray="3 3"/><text class="lbl" x="${Xd+6}" y="${f.y1+16}">wanted ${K.fmtT(st.xd*1000,3)} mm</text>`;
+  cx.innerHTML = s;
+}
+function drawDT(){
+  const f = K.frame(dtp, { x:[800,1100], y:[1e-12,1e-10], ylog:true, xlab:'Temperature (°C)', ylab:'D (m² s⁻¹)' });
+  let s = K.axes(f) + K.path(f, K.range(800,1100,80).map(T => [T, D(T)]), 'stroke="var(--ink)" stroke-width="2.5"');
+  s += `<circle cx="${f.sx(st.T)}" cy="${f.sy(D(st.T))}" r="6" fill="var(--accent)"/><text class="lbl" x="${f.sx(st.T)+9}" y="${f.sy(D(st.T))+18}">${K.fmtT(D(st.T),3)}</text>`;
+  dtp.innerHTML = s;
+}
+let raf = 0; const draw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { readouts(); drawCX(); drawDT(); }); };
+K.slider('T', v => { st.T = v; draw(); }, v => `${v} °C`).upd();
+const sT = K.slider('t', v => { st.t = 3600*10**v; draw(); }, v => tF(3600*10**v)); sT.upd();
+K.slider('Cs', v => { st.Cs = v; draw(); }, v => `${v.toFixed(2)} wt%`).upd();
+K.slider('C0', v => { st.C0 = v; draw(); }, v => `${v.toFixed(2)} wt%`).upd();
+K.slider('Ct', v => { st.Ct = v; draw(); }, v => `${v.toFixed(2)} wt% C`).upd();
+K.slider('xd', v => { st.xd = v/1000; draw(); }, v => `${v.toFixed(2)} mm`).upd();
+function stop(){ cancelAnimationFrame(st.anim); st.anim = 0; $('#play').textContent = 'Play the furnace cycle'; }
+$('#play').addEventListener('click', () => { if (st.anim) return stop(); const end = +sT.el.value; if (K.reduced()) return;
+  const t0 = performance.now(), dur = 5000; $('#play').textContent = 'Stop';
+  const step = now => { const u = Math.min(1,(now-t0)/dur); sT.set(Math.log10(Math.max(0.2, u*10**end))); st.anim = u < 1 ? requestAnimationFrame(step) : (stop(),0); };
+  st.anim = requestAnimationFrame(step); });
+draw(); K.watch(cx, draw); K.watch(dtp, draw);
+}
+</script>
+</body>
+</html>

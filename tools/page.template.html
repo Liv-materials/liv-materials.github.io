@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<title><!--TITLE--></title>
+<meta name="description" content="<!--DESC-->">
+<style>
+/*THEME*/
+/* ----- site pages (home and module indexes) ----- */
+.top h1{max-width:none}
+.top .crumb a{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.top .crumb a:hover{opacity:1}
+.set+.set{margin-top:clamp(36px,5vw,56px)}
+.set-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:18px}
+.set-head .count{color:var(--muted);font-size:15px}
+.intro{max-width:68ch;font-size:17px;margin-bottom:clamp(28px,4vw,44px)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));list-style:none;margin:0;padding:0}
+.card{display:flex;flex-direction:column;gap:6px;height:100%;padding:16px 18px;background:var(--panel);border:1px solid var(--rule);border-radius:var(--radius);color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+.card .tag{font-size:13px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.card h3{font-size:19px}
+.card p{font-size:15px;color:var(--muted);margin:0}
+.card .go{margin-top:auto;padding-top:6px;font-size:14px;font-weight:600;color:var(--cool)}
+.card.soon{background:transparent;border-style:dashed}
+.card.soon:hover{transform:none;border-color:var(--rule)}
+footer{margin-top:clamp(36px,5vw,64px);padding-top:16px;border-top:1px solid var(--rule);font-size:14px;color:var(--muted)}
+footer a{color:inherit}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div class="crumb"><!--CRUMB--></div>
+    <h1><!--H1--></h1>
+    <p class="lede"><!--LEDE--></p>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap">
+<!--BODY-->
+    <footer>
+      <p>Materials Science and Engineering, School of Engineering, University of Liverpool. Updated <!--DATE-->.</p>
+    </footer>
+  </div>
+</main>
+</body>
+</html>

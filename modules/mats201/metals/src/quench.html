@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<!--HEAD-->
+<title>Quenching and Case Depth</title>
+<style>
+/*THEME*/
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:6px}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div class="crumb">MATS201 · Metals · Heat treatment (steels) · Surface finishing</div>
+  <h1>Only the layer that cools fast enough becomes martensite, so the quench sets the case depth</h1>
+  <p class="lede">A steel slab at 900 °C is quenched. The surface cools first and the interior lags behind. Each depth follows its own cooling curve, and where that curve crosses the transformation curves decides whether it becomes martensite, bainite or pearlite.</p>
+</div></header>
+
+<main class="band"><div class="wrap main">
+  <section class="stage">
+    <div class="figs" id="figs"></div>
+    <div class="fig tall"><svg id="cct" role="img" aria-label="Cooling curves at several depths over a schematic CCT diagram"></svg></div>
+    <div class="legend" id="leg"></div>
+    <div class="row2">
+      <div><div class="fig"><svg id="prof" role="img" aria-label="Temperature against depth at the chosen time"></svg></div><p class="figcap" style="margin-top:6px">T(x) at the chosen time, with the slide's criterion: the layer that has cooled by at least 200 °C becomes martensite.</p></div>
+      <div><div class="fig"><svg id="strip" role="img" aria-label="Predicted microstructure against depth"></svg></div><p class="figcap" style="margin-top:6px">Microstructure against depth from the CCT model, as in the gear case study: hard case, tougher core.</p></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="panel">
+      <h3>Quenchant</h3>
+      <div class="seg" id="q"><button data-v="slide" aria-pressed="true">Slide: spray, surface at 100 °C</button><button data-v="brine">Brine</button><button data-v="water">Water</button><button data-v="oil">Oil</button><button data-v="air">Air</button></div>
+      <p class="note" id="qnote"></p>
+      <h3>Steel hardenability (schematic)</h3>
+      <div class="seg" id="hard"><button data-v="plain" aria-pressed="true">Plain carbon</button><button data-v="alloy">Low-alloy (Cr, Mo, Ni)</button></div>
+      <div class="ctl"><label for="tp"><span>Pearlite nose time</span> <output id="tp-o"></output></label><input type="range" id="tp" min="-0.7" max="2" step="any" value="0"><div class="hint">Alloying elements slow the diffusion that pearlite needs, which shifts the curves to the right.</div></div>
+      <div class="ctl"><label for="T0"><span>Austenitising temperature</span> <output id="T0-o"></output></label><input type="range" id="T0" min="780" max="1000" step="5" value="900"></div>
+      <div class="ctl"><label for="t"><span>Time for the T(x) plot</span> <output id="t-o"></output></label><input type="range" id="t" min="-1" max="3" step="any" value="1.301"></div>
+      <div class="ctl"><label for="xm"><span>Depth shown</span> <output id="xm-o"></output></label><input type="range" id="xm" min="1" max="12" step="0.5" value="6"></div>
+      <p class="note">Steel: κ = 50 W m⁻¹ K⁻¹, ρ = 7900 kg m⁻³, c<sub>P</sub> = 510 J kg⁻¹ K⁻¹ (heat treatment example slide).</p>
+    </div>
+  </aside>
+</div></main>
+
+<section class="band lower"><div class="wrap cards">
+  <div class="card"><h3>Try this</h3><ol>
+    <li>With the slide setting, check the example answer: how deep is the martensite layer if the steel must fall 200 °C within 20 s?</li>
+    <li>Now switch to water, then oil. Why does the case depth from the CCT model shrink, even though the bulk ends up at the same temperature?</li>
+    <li>Switch the steel to low-alloy. What happens to the case depth with an oil quench? This is why gears are made from alloy steels.</li>
+    <li>Which depths would crack most easily on quenching, and why does the slide recommend tempering afterwards?</li>
+  </ol></div>
+  <div class="card"><h3>The model</h3>
+    <div class="eq">(T − T<sub>0</sub>)/(T<sub>∞</sub> − T<sub>0</sub>) = erfc ξ − e<sup>hx/κ + h²αt/κ²</sup> erfc(ξ + h√(αt)/κ)</div>
+    <p class="note">ξ = x/2√(αt). This is a semi-infinite solid with a convective surface, where h is the heat transfer coefficient. As h → ∞ it becomes the slide's erf solution, with the surface held at T<sub>∞</sub>. The quenchant values of h are typical effective values; real quenches pass through vapour-blanket and boiling stages, so h changes with surface temperature.</p></div>
+  <div class="card"><h3>About the CCT curves</h3>
+    <p class="note">The transformation curves are a schematic kinetic model, not data for a specific steel. Pearlite and bainite each have a C-shaped incubation time, transformation starts when the incubation fractions add up to one (the additivity rule), and martensite forms below M<sub>s</sub> = 350 °C following the Koistinen–Marburger relation. The curves drawn are computed from the same model at constant cooling rates, so the chart and the depth predictions agree. For a real steel, use its published CCT diagram.</p></div>
+</div></section>
+
+<script>
+/*KIT*/
+{
+const S = { k:50, rho:7900, cp:510 }, al = S.k/(S.rho*S.cp);
+const Q = { slide:{h:Infinity, Tinf:100, n:'Surface held at 100 °C, as in the example. This is the h → ∞ limit.'},
+            brine:{h:20000, Tinf:25, n:'Agitated brine: h ≈ 20 000 W m⁻² K⁻¹ (typical effective value).'},
+            water:{h:10000, Tinf:25, n:'Water: h ≈ 10 000 W m⁻² K⁻¹ (typical effective value).'},
+            oil:{h:3000, Tinf:60, n:'Quench oil: h ≈ 3000 W m⁻² K⁻¹ (typical effective value).'},
+            air:{h:60, Tinf:25, n:'Still air: h ≈ 60 W m⁻² K⁻¹. This is normalising rather than quenching.'} };
+const KIN = { Ae:720, Bs:550, Ms:350 };
+const st = { q:'slide', tp:1, bf:2.5, T0:900, t:20, xm:0.06, crit:200, tcrit:20 };
+const $ = K.$, cct = $('#cct'), prof = $('#prof'), strip = $('#strip');
+const DEPTHS = [0.001, 0.005, 0.01, 0.02, 0.04];
+const DCOL = ['#f59f00','#e8590c','#a61e4d','#5f3dc4','#1864ab'];
+function Tx(x, t){ const q = Q[st.q]; if (t <= 0) return st.T0; const s = Math.sqrt(al*t), xi = x/(2*s);
+  const th = isFinite(q.h) ? K.erfc(xi) - Math.exp(-xi*xi)*K.erfcx(xi + q.h*s/S.k) : K.erfc(xi);
+  return st.T0 + (q.Tinf - st.T0)*th; }
+const tauP = T => st.tp*Math.exp(((T-620)/55)**2);
+const tauB = T => st.tp*st.bf*Math.exp(((T-450)/60)**2);
+function simulate(Tf, rec){ // Tf(t) -> T
+  let IP=0, IB=0, P=0, B=0, M=0, g=1, gMs=-1, prev=1e-3, out = { P:0, B:0, M:0, A:0 }, Tmin = 1e9;
+  const ts = K.logRange(1e-3, 1e5, 900);
+  for (let i=1;i<ts.length;i++){ const t = ts[i], dt = t-prev, T = Tf(0.5*(t+prev)); prev = t; Tmin = Math.min(Tmin, T);
+    if (T > KIN.Bs && T < KIN.Ae && g > 0){ IP += dt/tauP(T); if (IP >= 1){ if (rec && !rec.ps) rec.ps = [t,T]; const d = g*(1-Math.exp(-dt/(1.5*tauP(T)))); P += d; g -= d; if (rec && !rec.pf && P > 0.98*(P+g)) rec.pf = [t,T]; } }
+    if (T > KIN.Ms && T <= KIN.Bs && g > 0){ IB += dt/tauB(T); if (IB >= 1){ if (rec && !rec.bs) rec.bs = [t,T]; const d = g*(1-Math.exp(-dt/(1.5*tauB(T)))); B += d; g -= d; } }
+    if (T <= KIN.Ms){ if (gMs < 0) gMs = g; const m = gMs*(1-Math.exp(-0.011*(KIN.Ms - Tmin))); M = m; }
+    if (Tmin < 40) break; }
+  if (gMs < 0) gMs = 0;
+  out.P = P; out.B = B; out.M = M; out.A = Math.max(0, 1 - P - B - M); return out;
+}
+let curves = null;
+function cctCurves(){ // constant cooling rates
+  const ps=[], pf=[], bs=[];
+  K.logRange(0.02, 3000, 46).forEach(R => { const rec = {}; simulate(t => Math.max(20, st.T0 - R*t), rec);
+    if (rec.ps) ps.push(rec.ps); if (rec.pf) pf.push(rec.pf); if (rec.bs) bs.push(rec.bs); });
+  return { ps, pf, bs };
+}
+function profile(){ const xs = K.range(0, st.xm, 48); return xs.map(x => [x, simulate(t => Tx(x, t))]); }
+let PR = null;
+function caseDepth(pr, key='M', th=0.5){ for (let i=0;i<pr.length;i++) if (pr[i][1][key] < th) return i === 0 ? 0 : pr[i-1][0] + (pr[i][0]-pr[i-1][0])*(pr[i-1][1][key]-th)/(pr[i-1][1][key]-pr[i][1][key]); return pr[pr.length-1][0]; }
+function slideDepth(){ const q = Q[st.q]; const target = st.T0 - st.crit;
+  if (!isFinite(q.h)){ const r = (target - q.Tinf)/(st.T0 - q.Tinf); return r > 0 && r < 1 ? 2*Math.sqrt(al*st.tcrit)*K.erfinv(r) : 0; }
+  let lo = 0, hi = 0.5; if (Tx(0, st.tcrit) > target) return 0; for (let i=0;i<60;i++){ const m = (lo+hi)/2; if (Tx(m, st.tcrit) <= target) lo = m; else hi = m; } return lo; }
+const lenF = m => m >= 0.01 ? K.fmt(m*100,3)+' cm' : K.fmt(m*1000,3)+' mm';
+
+function readouts(){
+  const sd = slideDepth(), cd = caseDepth(PR), surf = PR[0][1];
+  $('#figs').innerHTML = [['Slide criterion: martensite depth', lenF(sd), '', 'hot'], ['CCT model: ≥ 50% martensite to', lenF(cd), '', 'cold'],
+    ['Surface: martensite', (surf.M*100).toFixed(0), '%', ''], ['2√(αt) at 20 s', lenF(2*Math.sqrt(al*20)), '', '']]
+    .map(([k,v,u,c])=>`<div class="fv ${c}"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div></div>`).join('');
+}
+function drawCCT(){
+  const f = K.frame(cct, { x:[0.1, 1e4], y:[0, 1000], xlog:true, xlab:'Time after quench starts (s), log scale', ylab:'Temperature (°C)' });
+  let s = K.axes(f);
+  const poly = (pts, attr) => pts.length > 1 ? K.path(f, pts.slice().sort((a,b)=>a[1]-b[1]), attr) : '';
+  s += `<line x1="${f.x0}" x2="${f.x1}" y1="${f.sy(KIN.Ms)}" y2="${f.sy(KIN.Ms)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 4"/>`;
+  s += `<text class="lbl" x="${f.x0+8}" y="${f.sy(KIN.Ms)+18}" font-weight="700">M<tspan baseline-shift="sub" font-size="10">s</tspan> ${KIN.Ms} °C: martensite forms below</text>`;
+  s += `<line x1="${f.x0}" x2="${f.x1}" y1="${f.sy(KIN.Ae)}" y2="${f.sy(KIN.Ae)}" stroke="var(--muted)" stroke-dasharray="3 4"/><text class="lbl" x="${f.x1-6}" y="${f.sy(KIN.Ae)-6}" text-anchor="end" fill="var(--muted)">A1 ≈ 720 °C</text>`;
+  s += poly(curves.ps, 'stroke="var(--p-dark)" stroke-width="3"') + poly(curves.pf, 'stroke="var(--p-dark)" stroke-width="1.6" stroke-dasharray="5 4"') + poly(curves.bs, 'stroke="var(--p-beta)" stroke-width="3"');
+  const nose = curves.ps.reduce((a,b) => b[0] < a[0] ? b : a, [1e9,0]);
+  if (nose[0] < 1e4) s += `<text class="lbl" x="${f.sx(nose[0])+8}" y="${f.sy(nose[1])-12}" font-weight="700">pearlite starts</text>`;
+  if (curves.bs.length){ const bn = curves.bs.reduce((a,b) => b[0] < a[0] ? b : a); s += `<text class="lbl" x="${f.sx(bn[0])+8}" y="${f.sy(bn[1])+4}" font-weight="700" fill="var(--p-beta)">bainite starts</text>`; }
+  DEPTHS.filter(x => x <= st.xm*1.001).forEach((x,i) => {
+    s += K.path(f, K.logRange(0.1, 1e4, 220).map(t => [t, Tx(x,t)]), `stroke="${DCOL[i]}" stroke-width="2.6"`); });
+  cct.innerHTML = s;
+  $('#leg').innerHTML = DEPTHS.filter(x => x <= st.xm*1.001).map((x,i) => `<span style="color:${DCOL[i]}"><i></i>${lenF(x)} deep</span>`).join('') +
+    '<span><i style="background:var(--p-dark)"></i>Pearlite start (dashed: finish)</span><span><i style="background:var(--p-beta)"></i>Bainite start</span>';
+}
+function drawProf(){
+  const q = Q[st.q], f = K.frame(prof, { x:[0, st.xm*100], y:[0, 1000], xlab:'Depth x (cm)', ylab:'T (°C)' });
+  let s = K.axes(f), thr = st.T0 - st.crit, sd = slideDepth();
+  if (sd > 0) s += `<rect x="${f.x0}" y="${f.y1}" width="${Math.min(f.iw, f.sx(sd*100)-f.x0)}" height="${f.ih}" fill="var(--cool-soft)"/>` + K.axes(f);
+  s += `<line x1="${f.x0}" x2="${f.x1}" y1="${f.sy(thr)}" y2="${f.sy(thr)}" stroke="var(--cool)" stroke-dasharray="6 4" stroke-width="2"/>`;
+  s += `<text class="lbl" x="${f.x1-6}" y="${f.sy(thr)-8}" text-anchor="end" fill="var(--cool)">T<tspan baseline-shift="sub" font-size="10">0</tspan> − 200 °C</text>`;
+  s += K.path(f, K.range(0, st.xm, 160).map(x => [x*100, Tx(x, st.tcrit)]), 'stroke="var(--cool)" stroke-width="2" stroke-dasharray="2 3"');
+  s += K.path(f, K.range(0, st.xm, 160).map(x => [x*100, Tx(x, st.t)]), 'stroke="var(--accent)" stroke-width="3.2"');
+  if (sd > 0) s += `<text class="lbl" x="${Math.min(f.sx(sd*100), f.x1)-6}" y="${f.y0-10}" text-anchor="end" font-weight="700" fill="var(--cool)">${lenF(sd)}</text>`;
+  s += `<text class="lbl" x="${f.x0+8}" y="${f.y1+16}">t = ${K.fmtT(st.t,3)} s (dotted: 20 s)</text>`;
+  prof.innerHTML = s;
+}
+function drawStrip(){
+  const W = strip.clientWidth, H = strip.clientHeight, m = { l:16, r:16, t:20, b:46 }, iw = W-m.l-m.r, ih = H-m.t-m.b, n = PR.length, w = iw/n;
+  let s = '';
+  PR.forEach(([x, o], i) => { let y = m.t; const X = m.l + i*w;
+    [['M','var(--cool)'],['A','var(--p-liq)'],['B','var(--p-beta)'],['P','var(--p-dark)']].forEach(([k,c]) => { const hgt = o[k]*ih; if (hgt > 0.2){ s += `<rect x="${X.toFixed(1)}" y="${y.toFixed(1)}" width="${(w+0.5).toFixed(1)}" height="${hgt.toFixed(1)}" fill="${c}"/>`; y += hgt; } }); });
+  s += `<rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="none" stroke="var(--ink)"/>`;
+  const ticks = K.nice(0, st.xm*100, 5); ticks.forEach(v => { const X = m.l + v/(st.xm*100)*iw; s += `<line x1="${X}" x2="${X}" y1="${m.t+ih}" y2="${m.t+ih+5}" stroke="var(--ink)"/><text class="tk" x="${X}" y="${m.t+ih+19}" text-anchor="middle">${v}</text>`; });
+  s += `<text class="al" x="${m.l+iw/2}" y="${H-6}" text-anchor="middle">Depth below quenched surface (cm)</text>`;
+  s += `<text x="${m.l+6}" y="${m.t-6}" font-size="12" fill="var(--muted)">surface</text><text x="${m.l+iw-6}" y="${m.t-6}" font-size="12" text-anchor="end" fill="var(--muted)">core</text>`;
+  strip.innerHTML = s;
+  const key = [['Martensite','--cool'],['Retained austenite','--p-liq'],['Bainite','--p-beta'],['Ferrite + pearlite','--p-dark']];
+  strip.setAttribute('aria-label', 'Microstructure fractions against depth');
+  if (!$('#skey')){ const p = document.createElement('div'); p.className = 'legend'; p.id = 'skey'; p.style.marginTop = '6px';
+    p.innerHTML = key.map(([n,c]) => `<span><span class="sw" style="background:var(${c})"></span>${n}</span>`).join(''); strip.parentElement.after(p); }
+}
+let raf = 0;
+const full = () => { curves = cctCurves(); PR = profile(); draw(); };
+const draw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { readouts(); drawCCT(); drawProf(); drawStrip(); }); };
+const setQ = K.seg('q', v => { st.q = v; $('#qnote').textContent = Q[v].n; PR = profile(); draw(); });
+const sTp = K.slider('tp', v => { st.tp = 10**v; full(); }, v => `≈ ${K.fmt(10**v,2)} s`);
+const setH = K.seg('hard', v => { if (v === 'plain'){ st.bf = 2.5; sTp.set(0); } else { st.bf = 0.35; sTp.set(Math.log10(30)); } });
+const sT0 = K.slider('T0', v => { st.T0 = v; full(); }, v => `${v} °C`);
+const sT = K.slider('t', v => { st.t = 10**v; drawProf(); }, v => `${K.fmt(10**v,3)} s`);
+const sX = K.slider('xm', v => { st.xm = v/100; PR = profile(); draw(); }, v => `${v} cm`);
+$('#qnote').textContent = Q.slide.n; sT.upd(); sX.upd(); sT0.upd(); sTp.upd();
+K.watch(cct, draw); K.watch(strip, draw);
+}
+</script>
+</body>
+</html>

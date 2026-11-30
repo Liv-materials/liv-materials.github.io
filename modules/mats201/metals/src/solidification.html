@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<!--HEAD-->
+<title>Casting Solidification Time</title>
+<style>
+/*THEME*/
+.bar{grid-template-columns:8.5em minmax(0,1fr) 6.5em}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div class="crumb">MATS201 · Metals · Heat transfer during solidification · Casting</div>
+  <h1>The solid shell grows as √t, so a casting twice as thick takes four times as long to freeze</h1>
+  <p class="lede">Molten metal at T<sub>m</sub> sits in a sand mould, and the latent heat leaves by conduction into the sand. The mould's ability to soak up heat, √(κρc<sub>P</sub>), sets the pace. Chvorinov's rule generalises this to any shape through V/A.</p>
+</div></header>
+
+<main class="band"><div class="wrap main">
+  <section class="stage">
+    <div class="figs" id="figs"></div>
+    <div class="fig"><svg id="sec" role="img" aria-label="Cross-section of the mould with the solid shell growing from both walls"></svg></div>
+    <div class="fig"><svg id="st" role="img" aria-label="Solid thickness against time for several metals"></svg></div>
+    <div class="legend" id="leg"></div>
+  </section>
+
+  <aside class="side">
+    <div class="panel">
+      <h3>Slide examples</h3>
+      <div class="seg" id="pre"><button data-v="1">Example 1: 5 cm Fe slab</button><button data-v="2">Example 2: Cu vs steel</button></div>
+      <h3>Metal</h3>
+      <div class="seg" id="metal"><button data-v="Fe" aria-pressed="true">Fe / steel</button><button data-v="Cu">Cu</button><button data-v="Al">Al</button><button data-v="Mg">Mg</button><button data-v="Zn">Zn</button></div>
+      <h3>Mould</h3>
+      <div class="seg" id="mould"><button data-v="sand" aria-pressed="true">Sand (SiO₂)</button><button data-v="mullite">Mullite (investment)</button></div>
+      <div class="ctl"><label for="w"><span>Slab thickness</span> <output id="w-o"></output></label><input type="range" id="w" min="1" max="30" step="0.5" value="5"></div>
+      <div class="ctl"><label for="T0"><span>Mould starting temperature</span> <output id="T0-o"></output></label><input type="range" id="T0" min="0" max="600" step="5" value="25"></div>
+      <label class="check"><input type="checkbox" id="both" checked> Heat leaves through both faces</label>
+      <div class="ctl"><label for="tf"><span>Time</span> <output id="tf-o"></output></label><input type="range" id="tf" min="0" max="1.2" step="0.001" value="0.6"></div>
+      <div class="seg"><button id="play" class="primary">Pour and solidify</button></div>
+      <h3 style="margin-top:8px">Chvorinov: same volume, different shape</h3>
+      <div class="ctl"><label for="V"><span>Casting volume</span> <output id="V-o"></output></label><input type="range" id="V" min="1" max="4" step="any" value="3"></div>
+      <div class="bars" id="shapes"></div>
+    </div>
+  </aside>
+</div></main>
+
+<section class="band lower"><div class="wrap cards">
+  <div class="card"><h3>Try this</h3><ol>
+    <li>Example 1: how long does the 5 cm iron slab take? Now let heat leave through one face only. Why is the time four times longer, not two?</li>
+    <li>Example 2: which slab freezes first, copper or steel? Use the readouts to explain why the higher melting point alone doesn't decide it.</li>
+    <li>Switch to the mullite investment shell. Is freezing faster or slower than in sand, and which mould property causes it?</li>
+    <li>A riser has to freeze after the casting it feeds. Use the shape bars to decide what shape a riser should be.</li>
+  </ol></div>
+  <div class="card"><h3>The model</h3>
+    <div class="eq">S = (2/√π) · (T<sub>m</sub> − T<sub>0</sub>)/(ρ<sub>s</sub>ΔH<sub>f</sub>) · √(κ<sub>M</sub>ρ<sub>M</sub>c<sub>M</sub>) · √t</div>
+    <div class="eq">t<sub>s</sub> = B (V/A)<sup>2</sup>, &nbsp; B = (π/4) · [ρ<sub>s</sub>ΔH<sub>f</sub>/(T<sub>m</sub> − T<sub>0</sub>)]<sup>2</sup> / (κ<sub>M</sub>ρ<sub>M</sub>c<sub>M</sub>)</div>
+    <p class="note">Assumes a pure metal poured at T<sub>m</sub>, conduction only, a semi-infinite mould, a sharp solid–liquid interface, and that all the heat crossing the mould wall is latent heat: the slide's assumptions. For a slab freezing from both faces, V/A is half the thickness.</p></div>
+  <div class="card"><h3>Notes on the examples</h3>
+    <p class="note">Metal data (T<sub>m</sub>, ΔH<sub>f</sub>, liquid density) and mould data come from the slide tables. Example 1 asks for the time to "solidify the slab completely". The preset assumes heat leaves through both faces, so each shell grows to 2.5 cm. If your model answer lets heat out through one face, untick the box: the time quadruples.</p>
+    <p class="note">The slides mark metal dies and continuous casting as beyond this model, because the mould is a good conductor and convection matters.</p></div>
+</div></section>
+
+<script>
+/*KIT*/
+{
+const MET = { Fe:{n:'Fe / steel', Tm:1811, Hf:270e3, rho:7020}, Cu:{n:'Cu', Tm:1356, Hf:200e3, rho:8000}, Al:{n:'Al', Tm:933, Hf:390e3, rho:2400},
+              Mg:{n:'Mg', Tm:923, Hf:360e3, rho:1590}, Zn:{n:'Zn', Tm:693, Hf:112e3, rho:6560} };
+const MOU = { sand:[0.6,1500,1150], mullite:[0.5,1600,750] };
+const COL = { Fe:'--accent', Cu:'--p-beta', Al:'--cool', Mg:'--ok', Zn:'--muted' };
+const st = { m:'Fe', mould:'sand', w:0.05, T0:25, both:true, tf:0.6, V:1e-3, anim:0, cmp:['Fe','Cu','Al'] };
+const $ = K.$, sec = $('#sec'), stp = $('#st');
+const mc = () => Math.sqrt(MOU[st.mould].reduce((a,b)=>a*b,1));
+const kS = m => { const d = MET[m]; return 2/Math.sqrt(Math.PI)*((d.Tm - (st.T0+273.15))/(d.rho*d.Hf))*mc(); };
+const target = () => st.both ? st.w/2 : st.w;
+const ts = m => (target()/kS(m))**2;
+const B = m => Math.PI/4*(MET[m].rho*MET[m].Hf/(MET[m].Tm-(st.T0+273.15)))**2/(mc()**2);
+const tF = s => s < 120 ? K.fmt(s,3)+' s' : s < 7200 ? K.fmt(s/60,3)+' min' : K.fmt(s/3600,3)+' h';
+
+function readouts(){
+  const t = st.tf*ts(st.m), S = Math.min(target(), kS(st.m)*Math.sqrt(t));
+  $('#figs').innerHTML = [['Mould √(κρc)', K.fmt(mc(),4), 'J m⁻² K⁻¹ s⁻½', ''], ['Shell growth k (S = k√t)', K.fmt(kS(st.m)*1000,3), 'mm s⁻½', ''],
+    ['Chvorinov B', K.fmt(B(st.m)/60/1e4,3), 'min cm⁻²', ''], ['Time to solidify', tF(ts(st.m)), '', 'hot'], [`Shell at ${tF(t)}`, K.fmt(S*1000,3), 'mm', 'cold']]
+    .map(([k,v,u,c])=>`<div class="fv ${c}"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div></div>`).join('');
+}
+function drawSec(){
+  const W = sec.clientWidth, H = sec.clientHeight, t = st.tf*ts(st.m), S = Math.min(target(), kS(st.m)*Math.sqrt(t));
+  const pad = 26, cw = Math.min(W*0.5, 360), cx = W/2, x0 = cx - cw/2, x1 = cx + cw/2, y0 = 34, y1 = H - 30, ch = y1 - y0;
+  const sc = cw/st.w, sp = S*sc, r = K.rng(4);
+  let s = `<rect x="${pad}" y="10" width="${W-2*pad}" height="${H-20}" rx="8" fill="#c9b48a"/>`;
+  for (let i=0;i<260;i++) s += `<circle cx="${(pad+r()*(W-2*pad)).toFixed(1)}" cy="${(12+r()*(H-24)).toFixed(1)}" r="${(0.8+r()*1.6).toFixed(1)}" fill="#a8925f" opacity=".7"/>`;
+  s += `<text x="${pad+10}" y="${H-18}" font-weight="700" fill="#3b3122">${st.mould==='sand'?'Sand':'Mullite shell'} mould, ${st.T0} °C</text>`;
+  const liq = K.heat(0.86), sol = K.heat(0.62);
+  s += `<rect x="${x0}" y="${y0}" width="${cw}" height="${ch}" fill="${liq}"/>`;
+  const shell = (xa, wdt, dir) => { let g = `<rect x="${xa}" y="${y0}" width="${wdt}" height="${ch}" fill="${sol}"/>`;
+    const n = Math.max(3, Math.floor(ch/9)); for (let i=0;i<n;i++){ const yy = y0 + (i+0.5)*ch/n; g += `<line x1="${xa}" x2="${xa+wdt}" y1="${yy}" y2="${yy + (r()-0.5)*4}" stroke="rgba(60,20,10,.45)" stroke-width="1"/>`; }
+    const chill = Math.min(wdt, 5); g += `<rect x="${dir>0?xa:xa+wdt-chill}" y="${y0}" width="${chill}" height="${ch}" fill="rgba(60,20,10,.35)"/>`; return g; };
+  s += shell(x0, sp, 1); if (st.both) s += shell(x1 - sp, sp, -1);
+  s += `<rect x="${x0}" y="${y0}" width="${cw}" height="${ch}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  const done = S >= target() - 1e-9;
+  s += `<text x="${cx}" y="${y0+ch/2+5}" text-anchor="middle" font-weight="700" fill="${done?'#fff':'#3b1206'}">${done ? 'fully solid' : 'liquid at T<tspan baseline-shift="sub" font-size="10">m</tspan>'}</text>`;
+  s += `<text x="${x0+4}" y="${y0-8}" font-size="12" fill="#3b3122">← solid shell ${K.fmtT(S*1000,3)} mm</text><text x="${x1}" y="${y0-8}" text-anchor="end" font-size="12" fill="#3b3122">slab ${K.fmtT(st.w*100,3)} cm</text>`;
+  sec.innerHTML = s;
+}
+function drawST(){
+  const tmax = 1.25*Math.max(...st.cmp.concat(st.m).map(ts));
+  const f = K.frame(stp, { x:[0, tmax/60], y:[0, target()*1000*1.12], xlab:'Time (min)', ylab:'Solid thickness S (mm)' });
+  let s = K.axes(f);
+  s += `<line x1="${f.x0}" x2="${f.x1}" y1="${f.sy(target()*1000)}" y2="${f.sy(target()*1000)}" stroke="var(--ink)" stroke-dasharray="5 4"/>`;
+  s += `<text class="lbl" x="${f.x0+8}" y="${f.sy(target()*1000)-8}">${st.both?'half':'full'} thickness: fully solid</text>`;
+  const list = [...new Set(st.cmp.concat(st.m))];
+  list.forEach(m => { const k = kS(m), main = m === st.m;
+    s += K.path(f, K.range(0, tmax, 160).map(t => [t/60, Math.min(k*Math.sqrt(t), target())*1000]), `stroke="var(${COL[m]})" stroke-width="${main?3.5:1.8}"`);
+    const tx = ts(m)/60; if (tx <= tmax/60){ s += `<circle cx="${f.sx(tx)}" cy="${f.sy(target()*1000)}" r="${main?6:4}" fill="var(${COL[m]})"/>`;
+      s += `<text class="lbl" x="${f.sx(tx)}" y="${f.sy(target()*1000)+20}" text-anchor="middle" font-size="12">${MET[m].n}: ${K.fmtT(tx,3)} min</text>`; } });
+  const t = st.tf*ts(st.m); s += `<line x1="${f.sx(t/60)}" x2="${f.sx(t/60)}" y1="${f.y1}" y2="${f.y0}" stroke="var(--ink)" stroke-dasharray="2 3"/>`;
+  stp.innerHTML = s;
+  $('#leg').innerHTML = list.map(m => `<span style="color:var(${COL[m]})"><i></i>${MET[m].n}</span>`).join('') + '<span>Thick line: the metal chosen in the panel</span>';
+}
+function shapes(){
+  const V = st.V, cube = V**(1/3)/6, sph = (3*V/(4*Math.PI))**(1/3)/3, d = (4*V/Math.PI)**(1/3), cyl = d/6, pw = (V/100)**(1/3), plate = 100*pw**3/(240*pw**2);
+  const rows = [['Plate 10:10:1', plate], ['Cylinder h = d', cyl], ['Cube', cube], ['Sphere', sph]], b = B(st.m), mx = b*sph**2;
+  $('#shapes').innerHTML = rows.map(([n,va]) => `<div class="bar"><span>${n}</span><div class="t"><span style="width:${(b*va**2/mx*100).toFixed(1)}%;background:var(--accent)"></span></div><span class="n">${tF(b*va**2)}</span></div>`).join('')
+    + `<p class="note">V/A: sphere ${K.fmt(sph*100,3)} cm, plate ${K.fmt(plate*100,3)} cm. ${MET[st.m].n} in ${st.mould==='sand'?'sand':'mullite'}.</p>`;
+}
+let raf = 0; const draw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { readouts(); drawSec(); drawST(); shapes(); }); };
+const sW = K.slider('w', v => { st.w = v/100; draw(); }, v => `${v} cm`);
+const sT0 = K.slider('T0', v => { st.T0 = v; draw(); }, v => `${v} °C`);
+const sTf = K.slider('tf', v => { st.tf = v; draw(); }, v => `${tF(v*ts(st.m))}`);
+const sV = K.slider('V', v => { st.V = 10**v*1e-6; draw(); }, v => `${K.fmt(10**v,3)} cm³`);
+const setM = K.seg('metal', v => { st.m = v; sTf.upd(); draw(); });
+const setMo = K.seg('mould', v => { st.mould = v; sTf.upd(); draw(); });
+$('#both').addEventListener('change', e => { st.both = e.target.checked; sTf.upd(); draw(); });
+$('#pre').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; stop();
+  $('#pre').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  setMo('sand'); st.mould = 'sand'; $('#both').checked = st.both = true;
+  if (b.dataset.v === '1'){ setM('Fe'); st.m = 'Fe'; st.cmp = ['Fe']; sW.set(5); sT0.set(25); }
+  else { setM('Cu'); st.m = 'Cu'; st.cmp = ['Cu','Fe']; sW.set(5); sT0.set(25); }
+  sTf.set(1); });
+function stop(){ cancelAnimationFrame(st.anim); st.anim = 0; $('#play').textContent = 'Pour and solidify'; }
+$('#play').addEventListener('click', () => { if (st.anim) return stop(); if (K.reduced()){ sTf.set(1); return; }
+  const t0 = performance.now(), dur = 6000; $('#play').textContent = 'Stop';
+  const step = now => { const u = Math.min(1,(now-t0)/dur); sTf.set(u*1.05); st.anim = u < 1 ? requestAnimationFrame(step) : (stop(),0); };
+  st.anim = requestAnimationFrame(step); });
+sW.upd(); sT0.upd(); sV.upd(); sTf.upd(); draw();
+K.watch(sec, draw); K.watch(stp, draw);
+}
+</script>
+</body>
+</html>

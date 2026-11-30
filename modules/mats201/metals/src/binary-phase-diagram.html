@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<!--HEAD-->
+<title>Binary Phase Diagrams</title>
+<style>
+/*THEME*/
+#pd{cursor:crosshair;touch-action:none}
+.micro{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:720px){.micro{grid-template-columns:minmax(0,260px) minmax(0,1fr);align-items:center}}
+#mic{width:100%;max-width:260px;aspect-ratio:1;display:block;margin:0 auto}
+.lever{font-size:15px;margin-top:8px}
+.lever b{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div class="crumb">MATS201 · Metals · Phase changes and microstructure</div>
+  <h1>Read any point on a binary diagram: which phases, what compositions, how much of each</h1>
+  <p class="lede">Drag the point, or cool an alloy slowly from the melt. The tie line gives each phase's composition, and the lever rule gives how much of each is present. The micrograph shows the result.</p>
+</div></header>
+
+<main class="band"><div class="wrap main">
+  <section class="stage">
+    <div class="figs" id="figs"></div>
+    <div class="fig tall"><svg id="pd" role="img" aria-label="Binary phase diagram with draggable state point"></svg></div>
+    <div class="micro">
+      <svg id="mic" viewBox="-100 -100 200 200" role="img" aria-label="Schematic microstructure"></svg>
+      <div><h3>Phases present (lever rule)</h3><div class="bars" id="phb"></div>
+        <h3 style="margin-top:14px">Microconstituents</h3><div class="bars" id="mcb"></div>
+        <p class="lever" id="lever"></p></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="panel">
+      <h3>System</h3>
+      <div class="seg" id="sys"><button data-v="CuNi" aria-pressed="true">Cu–Ni</button><button data-v="CuAg">Cu–Ag</button><button data-v="PbSn">Pb–Sn solder</button></div>
+      <div class="ctl"><label for="C"><span id="Clab">Composition</span> <output id="C-o"></output></label><input type="range" id="C" min="0" max="100" step="0.1" value="35"></div>
+      <div class="ctl"><label for="T"><span>Temperature</span> <output id="T-o"></output></label><input type="range" id="T" min="0" max="1500" step="1" value="1250"></div>
+      <div class="seg"><button id="cool" class="primary">Cool slowly from the melt</button></div>
+      <div id="quick" class="seg"></div>
+      <p class="note" id="sysnote"></p>
+    </div>
+  </aside>
+</div></main>
+
+<section class="band lower"><div class="wrap cards">
+  <div class="card"><h3>Try this</h3><ol>
+    <li>Cu–Ni, 35 wt% Ni at 1250 °C: read the liquid and α compositions, then work out the fraction of α by hand. Check your answer against the bars.</li>
+    <li>Cool the same alloy. Why does the composition of the solid change as it cools? What happens if cooling is too fast for diffusion to keep up (coring)?</li>
+    <li>Cu–Ag: compare 40, 71.9 and 85 wt% Ag just below the eutectic. Which one has no primary phase?</li>
+    <li>Pb–Sn: the slides list 60Sn–40Pb solder as a eutectic. Find a reason to prefer an alloy at exactly the eutectic composition for soldering electronics.</li>
+  </ol></div>
+  <div class="card"><h3>The lever rule</h3>
+    <p>On a tie line at temperature T, with alloy composition C<sub>0</sub> between phase compositions C<sub>α</sub> and C<sub>L</sub>:</p>
+    <div class="eq">W<sub>α</sub> = (C<sub>L</sub> − C<sub>0</sub>)/(C<sub>L</sub> − C<sub>α</sub>), &nbsp; W<sub>L</sub> = 1 − W<sub>α</sub></div>
+    <p>The coloured arms under the tie line show this on the diagram: each phase's fraction is the length of the lever arm on the <em>opposite</em> side of C<sub>0</sub>, divided by the whole tie line. Just below the eutectic, the same rule with C<sub>E</sub> in place of C<sub>L</sub> gives the primary phase:</p>
+    <div class="eq">W<sub>primary α</sub> = (C<sub>E</sub> − C<sub>0</sub>)/(C<sub>E</sub> − C<sub>α,max</sub>)</div></div>
+  <div class="card"><h3>About these diagrams</h3>
+    <p class="note">The Cu–Ni liquidus and solidus are approximated from the measured diagram and pass through the textbook tie line at 1250 °C (32 wt% Ni in the liquid, 43 wt% in α). Cu–Ag and Pb–Sn use their measured eutectic points, maximum solubilities and melting points, joined by straight liquidus and solidus lines and smooth solvus curves, so read compositions away from those points as approximate. The micrograph assumes slow, equilibrium cooling and is schematic.</p></div>
+</div></section>
+
+<script>
+/*KIT*/
+{
+const SYS = {
+  CuNi:{ A:'Cu', B:'Ni', type:'iso', TA:1085, TB:1455, Tr:[1000,1500], C0:35, T0:1250,
+         note:'Ni dissolves completely in Cu (both FCC, similar atomic size): one solid phase, α.', quick:[[35,1250],[35,1300],[35,1200]] },
+  CuAg:{ A:'Cu', B:'Ag', type:'eut', TA:1085, TB:962, Te:779, Ce:71.9, Ca:8.0, Cb:91.2, Tlo:200, ca0:0.3, cb0:99.7, p:1.7, Tr:[200,1150], C0:40, T0:900,
+         note:'Limited solid solubility: α is Cu-rich, β is Ag-rich. Eutectic E at 779 °C (1052 K), 71.9 wt% Ag.', quick:[[40,770],[71.9,770],[85,770],[5,400]] },
+  PbSn:{ A:'Pb', B:'Sn', type:'eut', TA:327, TB:232, Te:183, Ce:61.9, Ca:18.3, Cb:97.8, Tlo:0, ca0:1.5, cb0:99.6, p:1.7, Tr:[0,350], C0:40, T0:230,
+         note:'The soft-solder system from the joining slides. Eutectic at 183 °C, 61.9 wt% Sn.', quick:[[61.9,180],[40,180],[10,100],[30,230]] }
+};
+const st = { k:'CuNi', C:35, T:1250, anim:0 };
+const S = () => SYS[st.k];
+// Cu–Ni liquidus and solidus approximated from the measured diagram (wt% Ni, °C); passes through Callister's 1250 °C tie line (32, 43)
+const LIQ = [[0,1085],[20,1195],[40,1280],[60,1350],[80,1410],[100,1455]];
+const SOL = [[0,1085],[20,1140],[40,1240],[60,1320],[80,1390],[100,1455]];
+const inv = (tab, T) => { for (let i=1;i<tab.length;i++) if (T <= tab[i][1]){ const [c0,t0]=tab[i-1],[c1,t1]=tab[i]; return c0+(c1-c0)*(T-t0)/(t1-t0); } return 100; };
+const isoLS = T => [inv(LIQ,T), inv(SOL,T)];
+const L = {
+  liqL: T => S().Ce*(S().TA-T)/(S().TA-S().Te), solA: T => S().Ca*(S().TA-T)/(S().TA-S().Te),
+  liqR: T => S().Ce + (100-S().Ce)*(T-S().Te)/(S().TB-S().Te), solB: T => S().Cb + (100-S().Cb)*(T-S().Te)/(S().TB-S().Te),
+  svA: T => { const s=S(), u=Math.max(0,(T-s.Tlo)/(s.Te-s.Tlo)); return s.ca0 + (s.Ca-s.ca0)*u**s.p; },
+  svB: T => { const s=S(), u=Math.max(0,(T-s.Tlo)/(s.Te-s.Tlo)); return s.cb0 - (s.cb0-s.Cb)*u**s.p; } };
+
+function state(C, T){
+  const s = S(), ph = (n,c,w,col) => ({n,c,w,col});
+  if (s.type === 'iso'){
+    if (T >= s.TB) return { reg:'L', ph:[ph('Liquid',C,1,'--p-liq')], mc:[['Liquid',1,'--p-liq']] };
+    if (T <= s.TA) return { reg:'α', ph:[ph('α',C,1,'--p-alpha')], mc:[['α grains',1,'--p-alpha']] };
+    const [cl, cs] = isoLS(T);
+    if (C <= cl) return { reg:'L', ph:[ph('Liquid',C,1,'--p-liq')], mc:[['Liquid',1,'--p-liq']] };
+    if (C >= cs) return { reg:'α', ph:[ph('α',C,1,'--p-alpha')], mc:[['α grains',1,'--p-alpha']] };
+    const wa = (C-cl)/(cs-cl);
+    return { reg:'α + L', tie:[cl,cs], ph:[ph('Liquid',cl,1-wa,'--p-liq'), ph('α',cs,wa,'--p-alpha')], mc:[['α (growing)',wa,'--p-alpha'],['Liquid',1-wa,'--p-liq']], prim:['α',wa] };
+  }
+  if (T >= s.Te){
+    const lA = T < s.TA, lB = T < s.TB;
+    if (lA && C <= L.solA(T)) return { reg:'α', ph:[ph('α',C,1,'--p-alpha')], mc:[['α grains',1,'--p-alpha']] };
+    if (lA && C < L.liqL(T)){ const ca=L.solA(T), cl=L.liqL(T), wa=(cl-C)/(cl-ca);
+      return { reg:'α + L', tie:[ca,cl], ph:[ph('α',ca,wa,'--p-alpha'), ph('Liquid',cl,1-wa,'--p-liq')], mc:[['Primary α',wa,'--p-alpha'],['Liquid',1-wa,'--p-liq']], prim:['α',wa] }; }
+    if (lB && C >= L.solB(T)) return { reg:'β', ph:[ph('β',C,1,'--p-beta')], mc:[['β grains',1,'--p-beta']] };
+    if (lB && C > L.liqR(T)){ const cb=L.solB(T), cl=L.liqR(T), wb=(C-cl)/(cb-cl);
+      return { reg:'β + L', tie:[cl,cb], ph:[ph('Liquid',cl,1-wb,'--p-liq'), ph('β',cb,wb,'--p-beta')], mc:[['Primary β',wb,'--p-beta'],['Liquid',1-wb,'--p-liq']], prim:['β',wb] }; }
+    return { reg:'L', ph:[ph('Liquid',C,1,'--p-liq')], mc:[['Liquid',1,'--p-liq']] };
+  }
+  const sa = L.svA(T), sb = L.svB(T);
+  if (C <= sa) return { reg:'α', ph:[ph('α',C,1,'--p-alpha')], mc:[['α grains',1,'--p-alpha']] };
+  if (C >= sb) return { reg:'β', ph:[ph('β',C,1,'--p-beta')], mc:[['β grains',1,'--p-beta']] };
+  const wa = (sb-C)/(sb-sa), out = { reg:'α + β', tie:[sa,sb], ph:[ph('α',sa,wa,'--p-alpha'), ph('β',sb,1-wa,'--p-beta')] };
+  if (C < s.Ca){ out.mc = [['α grains',wa,'--p-alpha'],['β precipitates',1-wa,'--p-beta']]; out.ppt = 'β'; }
+  else if (C > s.Cb){ out.mc = [['β grains',1-wa,'--p-beta'],['α precipitates',wa,'--p-alpha']]; out.ppt = 'α'; }
+  else if (C <= s.Ce){ const wp = (s.Ce-C)/(s.Ce-s.Ca); out.mc = [['Primary α',wp,'--p-alpha'],['Eutectic (α + β)',1-wp,'--p-dark']]; out.prim = ['α',wp]; out.eut = true; }
+  else { const wp = (C-s.Ce)/(s.Cb-s.Ce); out.mc = [['Primary β',wp,'--p-beta'],['Eutectic (α + β)',1-wp,'--p-dark']]; out.prim = ['β',wp]; out.eut = true; }
+  return out;
+}
+
+let F = null; const pd = K.$('#pd');
+function drawPD(){
+  const s = S(), f = F = K.frame(pd, { x:[0,100], y:s.Tr, xlab:`Composition (wt% ${s.B})`, ylab:'Temperature (°C)', m:{t:26} });
+  const P = pts => pts.map(([c,T])=>`${f.sx(c).toFixed(1)},${f.sy(T).toFixed(1)}`).join(' ');
+  let d = `<defs><pattern id="hA" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--p-liq)" opacity=".35"/><rect width="4" height="8" fill="var(--p-alpha)" opacity=".55"/></pattern>
+    <pattern id="hB" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--p-liq)" opacity=".35"/><rect width="4" height="8" fill="var(--p-beta)" opacity=".55"/></pattern>
+    <pattern id="hAB" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="8" height="8" fill="var(--p-beta)" opacity=".4"/><rect width="4" height="8" fill="var(--p-alpha)" opacity=".55"/></pattern></defs>`;
+  let s2 = `<rect x="${f.x0}" y="${f.y1}" width="${f.iw}" height="${f.ih}" fill="var(--p-liq)" opacity=".3"/>`;
+  const lab = (t, c, T, col='var(--ink)') => `<text class="lbl" x="${f.sx(c)}" y="${f.sy(T)}" text-anchor="middle" font-weight="700" font-size="15" fill="${col}">${t}</text>`;
+  const lo = s.Tr[0];
+  if (s.type === 'iso'){
+    s2 += `<polygon points="${P([[0,lo],...SOL,[100,lo]])}" fill="var(--p-alpha)" opacity=".4"/>`;
+    s2 += `<polygon points="${P([...LIQ, ...SOL.slice().reverse()])}" fill="url(#hA)"/>`;
+    s2 += `<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${P(LIQ)}"/><polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${P(SOL)}"/>`;
+    s2 += lab('Liquid', 25, s.Tr[1]-40) + lab('α', 70, lo+80);
+    s2 += `<text class="lbl" x="${f.sx(22)}" y="${f.sy(1215)}" fill="var(--muted)" text-anchor="end">liquidus</text><text class="lbl" x="${f.sx(62)}" y="${f.sy(1290)}" fill="var(--muted)">solidus</text>`;
+    s2 += `<text class="lbl" x="${f.sx(52)}" y="${f.sy(1303)}" font-weight="700" text-anchor="middle">α + L</text>`;
+  } else {
+    const Tsv = K.range(lo, s.Te, 40);
+    s2 += `<polygon points="${P([[0,lo],[0,s.TA],[s.Ca,s.Te],...Tsv.slice().reverse().map(T=>[L.svA(T),T])])}" fill="var(--p-alpha)" opacity=".4"/>`;
+    s2 += `<polygon points="${P([[100,lo],[100,s.TB],[s.Cb,s.Te],...Tsv.slice().reverse().map(T=>[L.svB(T),T])])}" fill="var(--p-beta)" opacity=".4"/>`;
+    s2 += `<polygon points="${P([[0,s.TA],[s.Ce,s.Te],[s.Ca,s.Te]])}" fill="url(#hA)"/><polygon points="${P([[100,s.TB],[s.Ce,s.Te],[s.Cb,s.Te]])}" fill="url(#hB)"/>`;
+    s2 += `<polygon points="${P([[s.Ca,s.Te],[s.Cb,s.Te],...Tsv.slice().reverse().map(T=>[L.svB(T),T]),...Tsv.map(T=>[L.svA(T),T])])}" fill="url(#hAB)"/>`;
+    const ln = pts => `<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${P(pts)}"/>`;
+    s2 += ln([[0,s.TA],[s.Ce,s.Te],[100,s.TB]]) + ln([[0,s.TA],[s.Ca,s.Te],[s.Cb,s.Te],[100,s.TB]]);
+    s2 += ln(Tsv.map(T=>[L.svA(T),T])) + ln(Tsv.map(T=>[L.svB(T),T]));
+    const Ex = f.sx(s.Ce), Ey = f.sy(s.Te);
+    s2 += `<circle cx="${Ex}" cy="${Ey}" r="5" fill="var(--ink)"/><text class="lbl" x="${Ex}" y="${Ey+20}" text-anchor="middle" font-weight="700">E (${s.Ce} wt%, ${s.Te} °C)</text>`;
+    s2 += lab('Liquid', 50, s.Tr[1] - (s.Tr[1]-lo)*0.1) + lab('α', 3.5, lo+(s.Te-lo)*0.55) + lab('β', 97, lo+(s.Te-lo)*0.55) + lab('α + β', 50, lo+(s.Te-lo)*0.4);
+    s2 += lab('α + L', s.Ce*0.35, s.Te + (s.TA-s.Te)*0.25) + lab('β + L', s.Ce + (100-s.Ce)*0.6, s.Te + (s.TB-s.Te)*0.2);
+  }
+  // state point and tie line
+  const st2 = state(st.C, st.T), X = f.sx(st.C), Y = f.sy(st.T);
+  let o = `<line x1="${X}" x2="${X}" y1="${f.y1}" y2="${f.y0}" stroke="var(--ink)" stroke-dasharray="3 4" opacity=".55"/>`;
+  if (st2.tie){ const [a,b] = st2.tie, xa = f.sx(a), xb = f.sx(b);
+    o += `<line x1="${xa}" x2="${xb}" y1="${Y}" y2="${Y}" stroke="var(--ink)" stroke-width="3"/>`;
+    const pa = st2.ph.find(q => Math.abs(q.c-a) < 1e-9) || st2.ph[0], pb = st2.ph.find(q => Math.abs(q.c-b) < 1e-9) || st2.ph[1];
+    o += `<line x1="${xa}" x2="${X}" y1="${Y+8}" y2="${Y+8}" stroke="var(${pb.col})" stroke-width="6"/><line x1="${X}" x2="${xb}" y1="${Y+8}" y2="${Y+8}" stroke="var(${pa.col})" stroke-width="6"/>`;
+    [a,b].forEach((c,i) => { const x = f.sx(c); o += `<circle cx="${x}" cy="${Y}" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+      <text class="lbl" x="${x + (i?8:-8)}" y="${Y-10}" text-anchor="${i?'start':'end'}" font-weight="700">${K.fmtT(c,3)}</text>`; }); }
+  o += `<circle cx="${X}" cy="${Y}" r="8" fill="var(--accent)" stroke="var(--bg)" stroke-width="3"/>`;
+  pd.innerHTML = d + s2 + K.axes(f) + o;
+}
+
+// microstructure ------------------------------------------------------------
+const seeds = (() => { const r = K.rng(5), out = []; while (out.length < 26){ const x = r()*200-100, y = r()*200-100; if (x*x+y*y < 105**2) out.push([x,y]); } return out; })();
+const polys = seeds.map((p,i) => { let poly = [[-120,-120],[120,-120],[120,120],[-120,120]];
+  seeds.forEach((q,j) => { if (i===j) return; const mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2, nx=q[0]-p[0], ny=q[1]-p[1];
+    const inside = v => (v[0]-mx)*nx + (v[1]-my)*ny <= 0, out = [];
+    for (let k=0;k<poly.length;k++){ const a=poly[k], b=poly[(k+1)%poly.length], ia=inside(a), ib=inside(b);
+      if (ia) out.push(a); if (ia!==ib){ const da=(a[0]-mx)*nx+(a[1]-my)*ny, db=(b[0]-mx)*nx+(b[1]-my)*ny, t=da/(da-db); out.push([a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]); } }
+    poly = out; }); return poly; });
+function drawMic(){
+  const s2 = state(st.C, st.T), col = v => `var(${v})`;
+  let m = `<defs><clipPath id="cf"><circle r="98"/></clipPath><pattern id="lam" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="7" height="7" fill="var(--p-beta)"/><rect width="${(7*(S().type==='eut' ? (S().Cb-S().Ce)/(S().Cb-S().Ca) : 0.5)).toFixed(2)}" height="7" fill="var(--p-alpha)"/></pattern></defs><g clip-path="url(#cf)">`;
+  const grains = c => polys.map((p,i) => `<polygon points="${p.map(v=>v.map(n=>n.toFixed(1)).join(',')).join(' ')}" fill="${c}" fill-opacity="${0.75+0.25*((i*37)%10)/10}" stroke="var(--ink)" stroke-width="1.2"/>`).join('');
+  const blobs = (c, frac) => { const r = Math.sqrt(Math.max(0,frac)*Math.PI*100**2/(seeds.length*Math.PI))*1.08;
+    return seeds.map(([x,y],i) => `<circle cx="${x}" cy="${y}" r="${(r*(0.85+0.3*((i*53)%10)/10)).toFixed(1)}" fill="${c}" stroke="var(--ink)" stroke-width="1"/>`).join(''); };
+  if (s2.reg === 'L') m += `<rect x="-100" y="-100" width="200" height="200" fill="var(--p-liq)"/>`;
+  else if (s2.reg === 'α') m += grains('var(--p-alpha)');
+  else if (s2.reg === 'β') m += grains('var(--p-beta)');
+  else if (s2.reg.includes('L')) m += `<rect x="-100" y="-100" width="200" height="200" fill="var(--p-liq)"/>` + blobs(col(s2.prim[0]==='α'?'--p-alpha':'--p-beta'), s2.prim[1]);
+  else if (s2.eut) m += `<rect x="-100" y="-100" width="200" height="200" fill="url(#lam)"/>` + blobs(col(s2.prim[0]==='α'?'--p-alpha':'--p-beta'), s2.prim[1]);
+  else { const host = s2.ppt === 'β' ? '--p-alpha' : '--p-beta', gst = s2.ppt === 'β' ? '--p-beta' : '--p-alpha', fr = s2.ppt==='β' ? s2.ph[1].w : s2.ph[0].w;
+    m += grains(col(host)); const n = Math.min(160, Math.round(fr*900)), r = K.rng(9);
+    for (let i=0;i<n;i++){ const p = polys[i%polys.length], k = Math.floor(r()*p.length), a = p[k], b = p[(k+1)%p.length], t = r();
+      m += `<circle cx="${(a[0]+(b[0]-a[0])*t).toFixed(1)}" cy="${(a[1]+(b[1]-a[1])*t).toFixed(1)}" r="2.6" fill="${col(gst)}" stroke="var(--ink)" stroke-width=".6"/>`; } }
+  m += `</g><circle r="98" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+  K.$('#mic').innerHTML = m;
+}
+
+function panels(){
+  const s = S(), s2 = state(st.C, st.T);
+  const bar = ([n,w,c]) => `<div class="bar"><span>${n}</span><div class="t"><span style="width:${(w*100).toFixed(1)}%;background:var(${c})"></span></div><span class="n">${(w*100).toFixed(1)}%</span></div>`;
+  K.$('#phb').innerHTML = s2.ph.map(p => bar([`${p.n} <span class="note">${K.fmt(p.c,3)} wt%</span>`, p.w, p.col])).join('');
+  K.$('#mcb').innerHTML = s2.mc.map(bar).join('');
+  K.$('#figs').innerHTML = [['Region', s2.reg, ''], ...s2.ph.map(p => [`C<sub>${p.n==='Liquid'?'L':p.n}</sub>`, K.fmt(p.c,3), `wt% ${s.B}`])]
+    .map(([k,v,u],i)=>`<div class="fv ${i?'':'hot'}"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div></div>`).join('');
+  if (s2.tie){ const [a,b] = s2.tie, p0 = s2.ph[0], p1 = s2.ph[1];
+    K.$('#lever').innerHTML = `W<sub>${p0.n==='Liquid'?'L':p0.n}</sub> = (${K.fmt(b,3)} − ${K.fmt(st.C,3)}) / (${K.fmt(b,3)} − ${K.fmt(a,3)}) = <b>${p0.w.toFixed(3)}</b>, &nbsp; W<sub>${p1.n==='Liquid'?'L':p1.n}</sub> = <b>${p1.w.toFixed(3)}</b>`; }
+  else K.$('#lever').innerHTML = 'Single-phase region: no tie line, and the phase has the alloy\'s own composition.';
+}
+const draw = () => { drawPD(); drawMic(); panels(); };
+const sC = K.slider('C', v => { st.C = v; draw(); }, v => `${v.toFixed(1)} wt% ${S().B}`);
+const sT = K.slider('T', v => { st.T = v; draw(); }, v => `${v} °C`);
+function load(k){ st.k = k; const s = S(); sT.el.min = s.Tr[0]; sT.el.max = s.Tr[1]; K.$('#Clab').textContent = `Composition (wt% ${s.B})`;
+  K.$('#sysnote').textContent = s.note;
+  K.$('#quick').innerHTML = s.quick.map(([c,T]) => `<button data-c="${c}" data-t="${T}">${c} wt%, ${T} °C</button>`).join('');
+  sC.set(s.C0); sT.set(s.T0); }
+K.$('#quick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; stop(); sC.set(+b.dataset.c); sT.set(+b.dataset.t); });
+K.seg('sys', v => { stop(); load(v); });
+K.drag(pd, () => F, (c, T) => { stop(); sC.set(Math.round(Math.max(0, Math.min(100, c))*10)/10); sT.set(Math.round(Math.max(S().Tr[0], Math.min(S().Tr[1], T)))); });
+function stop(){ cancelAnimationFrame(st.anim); st.anim = 0; K.$('#cool').textContent = 'Cool slowly from the melt'; }
+K.$('#cool').addEventListener('click', () => {
+  if (st.anim) return stop();
+  const s = S(); if (K.reduced()){ sT.set(s.Tr[0]); return; }
+  const t0 = performance.now(), dur = 9000; K.$('#cool').textContent = 'Stop';
+  const step = now => { const u = Math.min(1, (now-t0)/dur); sT.set(Math.round(s.Tr[1] - u*(s.Tr[1]-s.Tr[0])));
+    st.anim = u < 1 ? requestAnimationFrame(step) : (stop(), 0); };
+  st.anim = requestAnimationFrame(step); });
+load('CuNi'); K.watch(pd, drawPD);
+}
+</script>
+</body>
+</html>

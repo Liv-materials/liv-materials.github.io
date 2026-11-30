@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<!--HEAD-->
+<title>Transient Heat Flow</title>
+<style>
+/*THEME*/
+.pre{display:grid;gap:6px;margin-bottom:14px}
+.pre button{text-align:left}
+.num2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.num2 label{font-size:13px;color:var(--muted);display:block}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div class="crumb">MATS201 · Metals · Heat transfer during processing</div>
+  <h1>Heat soaks in over a distance that grows with √t, set by the thermal diffusivity</h1>
+  <p class="lede">A semi-infinite solid starts at T<sub>0</sub>, and its surface is suddenly held at T<sub>s</sub>. The erf solution gives T(x, t) exactly. The dots show what a numerical solver predicts when the solid has a finite thickness.</p>
+</div></header>
+
+<main class="band"><div class="wrap main">
+  <section class="stage">
+    <div class="figs" id="figs"></div>
+    <div class="fig tall"><svg id="tx" role="img" aria-label="Temperature against depth at several times"></svg></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>T(x) now (erf solution)</span><span><i style="background:var(--muted)"></i>Earlier times: t/16, t/4</span><span id="fdleg" hidden><i class="sw" style="background:var(--cool);border-radius:50%"></i>Finite-difference solution, finite slab</span></div>
+    <div class="row2">
+      <div><div class="fig short"><svg id="ef" role="img" aria-label="Error function with current argument marked"></svg></div><p class="figcap" style="margin-top:6px">erf(n), in place of the exam table. The dot is the current n = x/2√(αt).</p></div>
+      <div><div class="fig short"><svg id="tt" role="img" aria-label="Temperature at the probe depth against time"></svg></div><p class="figcap" style="margin-top:6px">Temperature at the probe depth over time.</p></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="panel">
+      <h3>Slide examples</h3>
+      <div class="pre" id="pre">
+        <button data-v="ex1">Example 1: Al block into a 900 °C furnace</button>
+        <button data-v="ex2">Example 2: sand mould beside molten Ni superalloy</button>
+        <button data-v="ht">Heat treatment: quenching a 900 °C steel slab</button>
+      </div>
+      <div class="ctl"><label for="mat"><span>Material</span></label>
+        <select id="mat"><option>Sand (SiO₂)</option><option>Mullite</option><option>Iron</option><option>Steel (heat treatment slide)</option><option>Aluminium</option><option>Copper</option><option>Magnesium</option><option>Zinc</option><option>Custom</option></select></div>
+      <div class="num2">
+        <div><label for="k">κ (W m⁻¹ K⁻¹)</label><input type="number" id="k" step="any" min="0.01"></div>
+        <div><label for="rho">ρ (kg m⁻³)</label><input type="number" id="rho" step="any" min="1"></div>
+        <div><label for="cp">c<sub>P</sub> (J kg⁻¹ K⁻¹)</label><input type="number" id="cp" step="any" min="1"></div>
+      </div>
+      <div class="num2" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div><label for="T0">Initial T<sub>0</sub> (°C)</label><input type="number" id="T0" step="any"></div>
+        <div><label for="Ts">Surface T<sub>s</sub> (°C)</label><input type="number" id="Ts" step="any"></div>
+      </div>
+      <div class="ctl"><label for="t"><span>Time t</span> <output id="t-o"></output></label><input type="range" id="t" min="-1" max="4" step="any" value="1"></div>
+      <div class="ctl"><label for="x"><span>Probe depth x</span> <output id="x-o"></output></label><input type="range" id="x" min="0" max="1" step="any" value="0.25"></div>
+      <div class="seg"><button id="play" class="primary">Play from t = 0</button><button id="fit">Fit depth axis</button></div>
+      <div class="ctl"><label for="Tg"><span>Find the depth where T reaches (°C)</span></label><input type="number" id="Tg" step="any" value="700"></div>
+      <label class="check"><input type="checkbox" id="fd"> Compare with a finite slab (numerical)</label>
+      <div class="ctl" id="Lbox" hidden><label for="L"><span>Slab thickness, back face insulated</span> <output id="L-o"></output></label><input type="range" id="L" min="0.1" max="1.5" step="any" value="0.3"></div>
+    </div>
+  </aside>
+</div></main>
+
+<section class="band lower"><div class="wrap cards">
+  <div class="card"><h3>Try this</h3><ol>
+    <li>Load Example 1. Double the time. Does the 1 cm probe get twice as close to 900 °C? Why does the profile stretch with √t rather than t?</li>
+    <li>Example 2: the mould is still near 20 °C only a few millimetres in, after three minutes. What does that tell you about using sand as a mould material?</li>
+    <li>Swap the material between copper and sand while keeping t fixed. Estimate the ratio of the heated depths from √α.</li>
+    <li>Turn on the finite slab and make it thin. When does the semi-infinite assumption stop working? Find a rule of thumb in terms of 2√(αt) and the thickness.</li>
+  </ol></div>
+  <div class="card"><h3>The model</h3>
+    <div class="eq">∂T/∂t = α ∂²T/∂x², &nbsp; α = κ/(ρc<sub>P</sub>)</div>
+    <div class="eq">(T − T<sub>s</sub>)/(T<sub>0</sub> − T<sub>s</sub>) = erf(x / 2√(αt))</div>
+    <p class="note">Assumes the surface reaches T<sub>s</sub> instantly and stays there, the solid is infinitely deep, and κ, ρ, c<sub>P</sub> do not depend on T. The numerical comparison solves the same heat equation by explicit finite differences on a slab whose back face is insulated: the "finite-element modelling" route the slide mentions, in its simplest form.</p></div>
+  <div class="card"><h3>Check the slide data</h3>
+    <div class="flag">Example 1 gives c<sub>P</sub> = 380 J kg⁻¹ K⁻¹ for aluminium. That is copper's value; the data table gives 850 for solid Al. The preset uses 380 to match the slide. Type 850 into c<sub>P</sub> and the 1 cm temperature after 10 s drops by about 50 °C.</div>
+    <p class="note">Values from the thermodynamic data and example slides in the Heat Transfer and Heat Treatment deck.</p></div>
+</div></section>
+
+<script>
+/*KIT*/
+{
+const MAT = { 'Sand (SiO₂)':[0.6,1500,1150], 'Mullite':[0.5,1600,750], 'Iron':[40,7900,650], 'Steel (heat treatment slide)':[50,7900,510],
+              'Aluminium':[230,2700,850], 'Copper':[390,9000,380], 'Magnesium':[150,1700,1040], 'Zinc':[120,7200,390] };
+const PRE = { ex1:{mat:'Aluminium', k:230, rho:2700, cp:380, T0:0, Ts:900, t:10, x:0.01, Tg:800},
+              ex2:{mat:'Sand (SiO₂)', k:0.6, rho:1500, cp:1150, T0:20, Ts:1550, t:180, x:0.005, Tg:1000},
+              ht:{mat:'Steel (heat treatment slide)', k:50, rho:7900, cp:510, T0:900, Ts:100, t:20, x:0.02, Tg:700} };
+const st = { k:230, rho:2700, cp:380, T0:0, Ts:900, t:10, x:0.01, xmax:0.04, Tg:800, fd:false, L:0.3, anim:0 };
+const $ = K.$, tx = $('#tx'), ef = $('#ef'), tt = $('#tt');
+const al = () => st.k/(st.rho*st.cp);
+const T = (x, t) => t <= 0 ? (x === 0 ? st.Ts : st.T0) : st.Ts + (st.T0 - st.Ts)*K.erf(x/(2*Math.sqrt(al()*t)));
+const lenF = m => m >= 1 ? K.fmt(m,3)+' m' : m >= 0.01 ? K.fmt(m*100,3)+' cm' : K.fmt(m*1000,3)+' mm';
+const tF = s => s < 120 ? K.fmt(s,3)+' s' : s < 7200 ? K.fmt(s/60,3)+' min' : K.fmt(s/3600,3)+' h';
+
+function fdSolve(){ // explicit FD on [0, Lslab], T=Ts at 0, insulated at L
+  const L = st.L*st.xmax*2.5, a = al(); let N = 120, dx = L/N, dt = 0.45*dx*dx/a, steps = Math.ceil(st.t/dt);
+  if (steps > 60000){ N = Math.max(20, Math.floor(N*Math.sqrt(60000/steps))); dx = L/N; dt = 0.45*dx*dx/a; steps = Math.ceil(st.t/dt); }
+  dt = st.t/steps; const r = a*dt/(dx*dx); let u = new Float64Array(N+1).fill(st.T0), v = new Float64Array(N+1); u[0] = st.Ts;
+  for (let s=0;s<steps;s++){ v[0] = st.Ts; for (let i=1;i<N;i++) v[i] = u[i] + r*(u[i+1]-2*u[i]+u[i-1]); v[N] = u[N] + 2*r*(u[N-1]-u[N]); [u,v] = [v,u]; }
+  return { L, dx, u };
+}
+function readouts(){
+  const a = al(), D = 2*Math.sqrt(a*st.t), n = st.x/D, Tx = T(st.x, st.t), r = (st.Tg - st.Ts)/(st.T0 - st.Ts);
+  const xg = r > 0 && r < 1 ? D*K.erfinv(r) : NaN;
+  $('#figs').innerHTML = [['Diffusivity α', K.fmt(a,3), 'm² s⁻¹', ''], ['2√(αt)', lenF(D), '', ''], ['n = x/2√(αt)', K.fmt(n,4), '', ''],
+    ['erf(n)', K.fmt(K.erf(n),4), '', ''], [`T at ${lenF(st.x)}`, K.fix(Tx,1), '°C', 'hot'], [`Depth where T = ${K.fmt(st.Tg,4)} °C`, isFinite(xg) ? lenF(xg) : 'not reached', '', 'cold']]
+    .map(([k,v,u,c])=>`<div class="fv ${c}"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div></div>`).join('');
+}
+function drawTX(){
+  const lo = Math.min(st.T0, st.Ts), hi = Math.max(st.T0, st.Ts), pad = (hi-lo)*0.06 || 10, strip = 46;
+  const f = K.frame(tx, { x:[0, st.xmax*1000], y:[lo-pad, hi+pad], xlab:'Depth below surface x (mm)', ylab:'Temperature (°C)', m:{t:strip+22} });
+  let s = '';
+  // the solid as a strip coloured by temperature
+  const n = 90, w = f.iw/n, Tn = v => (v - Math.min(0,lo))/(Math.max(1000, hi) - Math.min(0,lo));
+  for (let i=0;i<n;i++){ const xm = (i+0.5)/n*st.xmax; s += `<rect x="${(f.x0+i*w).toFixed(1)}" y="10" width="${(w+0.6).toFixed(1)}" height="${strip}" fill="${K.heat(Tn(T(xm, st.t))*0.95)}"/>`; }
+  s += `<rect x="${f.x0-16}" y="10" width="16" height="${strip}" fill="${K.heat(Tn(st.Ts)*0.95)}" stroke="var(--ink)"/><text x="${f.x1-8}" y="${10+strip/2+5}" text-anchor="end" font-weight="700" fill="#fff">solid at t = ${tF(st.t)}</text>`;
+  s += `<line x1="${f.sx(st.x*1000)}" x2="${f.sx(st.x*1000)}" y1="8" y2="${12+strip}" stroke="var(--ink)" stroke-width="2"/>`;
+  [st.t/16, st.t/4].forEach(t => s += K.path(f, K.range(0, st.xmax, 160).map(x => [x*1000, T(x,t)]), 'stroke="var(--muted)" stroke-width="1.6"'));
+  s += K.path(f, K.range(0, st.xmax, 200).map(x => [x*1000, T(x, st.t)]), 'stroke="var(--accent)" stroke-width="3.5"');
+  if (st.fd){ const r = fdSolve(), every = Math.max(1, Math.round(r.u.length/40));
+    for (let i=0;i<r.u.length;i+=every){ const xx = i*r.dx; if (xx > st.xmax) break; s += `<circle cx="${f.sx(xx*1000)}" cy="${f.sy(r.u[i])}" r="3.6" fill="var(--cool)"/>`; }
+    if (r.L <= st.xmax) s += `<line x1="${f.sx(r.L*1000)}" x2="${f.sx(r.L*1000)}" y1="${f.y1}" y2="${f.y0}" stroke="var(--cool)" stroke-width="3"/><text class="lbl" x="${f.sx(r.L*1000)-6}" y="${f.y1+16}" text-anchor="end" fill="var(--cool)">insulated back face</text>`; }
+  const X = f.sx(st.x*1000), Y = f.sy(T(st.x, st.t));
+  s += `<line x1="${X}" x2="${X}" y1="${f.y1}" y2="${f.y0}" stroke="var(--ink)" stroke-dasharray="3 3"/><circle cx="${X}" cy="${Y}" r="6" fill="var(--ink)"/>`;
+  s += `<text class="lbl" x="${X + (X > f.x0+f.iw*0.7 ? -10 : 10)}" y="${Y-10}" text-anchor="${X > f.x0+f.iw*0.7 ? 'end':'start'}" font-weight="700">${K.fix(T(st.x,st.t),1)} °C</text>`;
+  const D = 2*Math.sqrt(al()*st.t); if (D < st.xmax) s += `<text class="lbl" x="${f.sx(D*1000)}" y="${f.y0-8}" text-anchor="middle" fill="var(--muted)">↑ 2√(αt)</text>`;
+  tx.innerHTML = s + K.axes(f);
+}
+function drawEF(){
+  const f = K.frame(ef, { x:[0,2.5], y:[0,1.05], xlab:'n', ylab:'erf(n)' });
+  let s = K.axes(f) + K.path(f, K.range(0,2.5,120).map(n=>[n,K.erf(n)]), 'stroke="var(--ink)" stroke-width="2.5"');
+  const n = st.x/(2*Math.sqrt(al()*st.t)), nn = Math.min(n, 2.5), X = f.sx(nn), Y = f.sy(K.erf(nn));
+  s += `<path d="M${X},${f.y0}V${Y}H${f.x0}" fill="none" stroke="var(--accent)" stroke-dasharray="4 3" stroke-width="1.5"/><circle cx="${X}" cy="${Y}" r="5.5" fill="var(--accent)"/>`;
+  s += `<text class="lbl" x="${X+8}" y="${Y+18}">erf(${K.fmtT(n,3)}) = ${K.fmtT(K.erf(n),4)}</text>`;
+  ef.innerHTML = s;
+}
+function drawTT(){
+  const tmax = st.t*3, lo = Math.min(st.T0, st.Ts), hi = Math.max(st.T0, st.Ts);
+  const f = K.frame(tt, { x:[0,tmax], y:[lo-(hi-lo)*0.05, hi+(hi-lo)*0.05], xlab:'Time t (s)', ylab:'T (°C)' });
+  let s = K.axes(f) + K.path(f, K.range(0,tmax,200).map(t=>[t,T(st.x,t)]), 'stroke="var(--accent)" stroke-width="2.5"');
+  s += `<circle cx="${f.sx(st.t)}" cy="${f.sy(T(st.x,st.t))}" r="5.5" fill="var(--ink)"/>`;
+  tt.innerHTML = s;
+}
+let raf = 0; const draw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { readouts(); drawTX(); drawEF(); drawTT(); }); };
+const sT = K.slider('t', v => { st.t = 10**v; draw(); }, v => tF(10**v));
+const sX = K.slider('x', v => { st.x = v*st.xmax; draw(); }, v => lenF(v*st.xmax));
+const sL = K.slider('L', v => { st.L = v; draw(); }, v => lenF(v*st.xmax*2.5));
+const num = id => $('#'+id);
+['k','rho','cp','T0','Ts','Tg'].forEach(id => num(id).addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v) && (v > 0 || /T/.test(id))) { st[id] = v; if (['k','rho','cp'].includes(id)) $('#mat').value = 'Custom'; draw(); } }));
+$('#mat').addEventListener('change', e => { const m = MAT[e.target.value]; if (!m) return; [st.k, st.rho, st.cp] = m; num('k').value = m[0]; num('rho').value = m[1]; num('cp').value = m[2]; fit(); });
+$('#fd').addEventListener('change', e => { st.fd = e.target.checked; $('#Lbox').hidden = $('#fdleg').hidden = !st.fd; draw(); });
+function fit(){ const D = 2*Math.sqrt(al()*st.t); const x = st.x; st.xmax = Math.max(D*2.2, x*1.3); sX.set(Math.min(1, x/st.xmax)); sL.upd(); draw(); }
+$('#fit').addEventListener('click', fit);
+function load(key){ const p = PRE[key]; Object.assign(st, { k:p.k, rho:p.rho, cp:p.cp, T0:p.T0, Ts:p.Ts, t:p.t, x:p.x, Tg:p.Tg });
+  $('#mat').value = p.mat; ['k','rho','cp','T0','Ts','Tg'].forEach(id => num(id).value = st[id]);
+  sT.set(Math.log10(p.t)); st.xmax = Math.max(2.2*2*Math.sqrt(al()*p.t), p.x*1.3); sX.set(p.x/st.xmax); sL.upd();
+  $('#pre').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === key)); }
+$('#pre').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ stop(); load(b.dataset.v); } });
+function stop(){ cancelAnimationFrame(st.anim); st.anim = 0; $('#play').textContent = 'Play from t = 0'; }
+$('#play').addEventListener('click', () => { if (st.anim) return stop(); const end = +sT.el.value;
+  if (K.reduced()) return; const t0 = performance.now(), dur = 5000; $('#play').textContent = 'Stop';
+  const step = now => { const u = Math.min(1,(now-t0)/dur); sT.set(-1 + u*(end+1)); st.anim = u < 1 ? requestAnimationFrame(step) : (stop(),0); };
+  st.anim = requestAnimationFrame(step); });
+load('ex1');
+K.watch(tx, draw); K.watch(ef, draw);
+}
+</script>
+</body>
+</html>

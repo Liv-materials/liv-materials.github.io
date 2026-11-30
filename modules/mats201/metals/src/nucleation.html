@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<!--HEAD-->
+<title>Classical Nucleation Theory</title>
+<style>
+/*THEME*/
+#mic{background:var(--panel)}
+.cap{display:flex;align-items:center;gap:12px}
+.cap svg{flex:none;width:110px;height:56px}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:1.8em minmax(0,1fr);gap:6px;margin-bottom:8px}
+.steps li::before{content:counter(s);font:700 15px var(--font-display);color:var(--accent)}
+.steps b{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div class="crumb">MATS201 · Metals · Phase changes and microstructure</div>
+  <h1>Undercooling lowers the nucleation barrier, and the nucleation rate sets the grain size</h1>
+  <p class="lede">A crystal nucleus gains volume free energy but pays for its interface. Below the critical radius r* it dissolves; above it, it grows. Change the undercooling, interfacial energy and substrate wetting, and follow the effect through to the microstructure.</p>
+</div></header>
+
+<main class="band"><div class="wrap main">
+  <section class="stage">
+    <div class="figs" id="figs"></div>
+    <div class="fig tall"><svg id="gr" role="img" aria-label="Free energy change against nucleus radius"></svg></div>
+    <div class="legend"><span style="color:var(--accent)"><i></i>Homogeneous ΔG(r)</span><span style="color:var(--cool)"><i></i>Heterogeneous (on a substrate)</span><span><i style="background:var(--muted)"></i>Dashed: volume and surface terms</span></div>
+    <div class="row2">
+      <div><div class="fig"><svg id="jt" role="img" aria-label="Nucleation rate against temperature"></svg></div><p class="figcap" style="margin-top:6px">Nucleation rate J against temperature. The dot is the current temperature.</p></div>
+      <div><div class="fig"><canvas id="mic" aria-label="Schematic micrograph of the resulting grains"></canvas></div><p class="figcap" style="margin-top:6px" id="miccap"></p></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="panel">
+      <h3>Starting values</h3>
+      <div class="seg" id="preset">
+        <button data-v="ex" aria-pressed="true">Slide example</button><button data-v="Fe">Fe</button><button data-v="Cu">Cu</button><button data-v="Al">Al</button>
+      </div>
+      <div class="ctl"><label for="tr"><span>Temperature T/T<sub>m</sub></span> <output id="tr-o"></output></label><input type="range" id="tr" min="0.30" max="0.995" step="0.005" value="0.62"></div>
+      <div class="ctl"><label for="ga"><span>Interfacial energy γ</span> <output id="ga-o"></output></label><input type="range" id="ga" min="0.05" max="0.40" step="0.005" value="0.2"></div>
+      <div class="ctl"><label for="hv"><span>Latent heat per volume ΔH<sub>v</sub></span> <output id="hv-o"></output></label><input type="range" id="hv" min="0.5" max="3" step="0.01" value="2.1"><div class="hint">ΔG<sub>v</sub> = ΔH<sub>v</sub>(T<sub>m</sub> − T)/T<sub>m</sub></div></div>
+      <div class="ctl"><label for="th"><span>Contact angle on substrate θ</span> <output id="th-o"></output></label>
+        <div class="cap"><svg id="capsvg" viewBox="0 0 110 56" aria-hidden="true"></svg><input type="range" id="th" min="10" max="180" step="1" value="60"></div>
+        <div class="hint">θ = 180° means the substrate does not help (homogeneous).</div></div>
+      <div class="ctl"><label for="la"><span>Pre-exponential factor A</span> <output id="la-o"></output></label><input type="range" id="la" min="20" max="32" step="any" value="26.51"></div>
+      <div class="ctl"><label for="tt"><span>Nucleation time t</span> <output id="tt-o"></output></label><input type="range" id="tt" min="-3" max="3" step="0.1" value="0"></div>
+      <h3 style="margin-top:6px">Grains form by</h3>
+      <div class="seg" id="mode"><button data-v="hom" aria-pressed="true">Homogeneous</button><button data-v="het">Heterogeneous</button></div>
+      <label class="check"><input type="checkbox" id="dif"> Slow atom attachment at low T (diffusion)</label>
+      <div class="ctl" id="qbox" hidden><label for="q"><span>Activation energy for diffusion Q</span> <output id="q-o"></output></label><input type="range" id="q" min="20" max="300" step="5" value="120"></div>
+      <h3 style="margin-top:6px">Field of view</h3>
+      <div class="seg" id="fov"><button data-v="2e-5" aria-pressed="true">20 μm</button><button data-v="2e-4">200 μm</button><button data-v="2e-3">2 mm</button><button data-v="2e-2">2 cm</button></div>
+    </div>
+  </aside>
+</div></main>
+
+<section class="band lower"><div class="wrap cards">
+  <div class="card"><h3>Worked example, live</h3>
+    <p class="note">The slide's four steps, using the current settings. Choose "Slide example" to get the slide's values: T = 0.62T<sub>m</sub>, T<sub>m</sub> = 1452 K, γ = 0.2 J m<sup>−2</sup>, ΔG<sub>v</sub> = 7.97×10<sup>8</sup> J m<sup>−3</sup>, A = 3.25×10<sup>26</sup> m<sup>−3</sup> s<sup>−1</sup>, in 1 m<sup>3</sup> over 1 s.</p>
+    <ol class="steps" id="steps"></ol></div>
+  <div class="card"><h3>Try this</h3><ol>
+    <li>Starting from the slide example, raise T/T<sub>m</sub> slowly towards 1. At roughly what temperature does the grain size jump by orders of magnitude? Why so abruptly?</li>
+    <li>Halve γ. By what factor does ΔG* change? Check this against ΔG* ∝ γ<sup>3</sup>.</li>
+    <li>Switch to heterogeneous nucleation with θ = 60°. How much less undercooling gives the same grain size? Link this to the chill zone at a mould wall.</li>
+    <li>Turn on slow attachment. Why does the rate now peak and then fall? What happens if you cool quickly through the peak?</li>
+  </ol></div>
+  <div class="card"><h3>The model</h3>
+    <div class="eq">ΔG(r) = −<sup>4</sup>⁄<sub>3</sub>πr<sup>3</sup>ΔG<sub>v</sub> + 4πr<sup>2</sup>γ</div>
+    <div class="eq">r* = 2γ/ΔG<sub>v</sub>, &nbsp; ΔG* = 16πγ<sup>3</sup>/(3ΔG<sub>v</sub><sup>2</sup>)</div>
+    <div class="eq">J = A exp(−ΔG*/k<sub>B</sub>T)</div>
+    <div class="eq">ΔG*<sub>het</sub> = f(θ)ΔG*, &nbsp; f = (2 + cosθ)(1 − cosθ)<sup>2</sup>/4</div>
+    <p class="note">The grain size is estimated as d = (Jt)<sup>−1/3</sup>: N = JVt nuclei share the volume V. Growth is assumed fast compared with nucleation, as on the slide. The substrate term f(θ) is the spherical-cap result in Callister; it is the same idea as the slide's lower crystal–substrate surface tension. Slow attachment uses A(T) = A·exp[−(Q/R)(1/T − 1/T<sub>m</sub>)].</p></div>
+</div></section>
+
+<script>
+/*KIT*/
+{
+const kB = 1.38e-23, R = 8.314;
+// Interfacial energies: Turnbull (1950) estimates; latent heats and liquid densities from the slide data table
+const P = { ex:{Tm:1452, ga:0.20, hv:7.97e8/0.38, A:3.25e26, tr:0.62},
+            Fe:{Tm:1811, ga:0.204, hv:7020*270e3, A:1e26, tr:0.85},
+            Cu:{Tm:1356, ga:0.177, hv:8000*200e3, A:1e26, tr:0.85},
+            Al:{Tm:933, ga:0.093, hv:2400*390e3, A:1e26, tr:0.85} };
+const st = { p:'ex', Tm:1452, tr:0.62, ga:0.2, hv:2.097e9, th:60, A:3.25e26, t:1, mode:'hom', dif:false, Q:120e3, fov:2e-5, ref:null };
+const gr = K.$('#gr'), jt = K.$('#jt'), mic = K.$('#mic');
+const fth = th => { const c = Math.cos(th*Math.PI/180); return (2+c)*(1-c)**2/4; };
+const calc = (tr, mode) => {
+  const T = tr*st.Tm, dGv = st.hv*(1-tr), r = 2*st.ga/dGv;
+  const Gh = 16*Math.PI*st.ga**3/(3*dGv**2), G = mode==='het' ? Gh*fth(st.th) : Gh;
+  const A = st.dif ? st.A*Math.exp(-(st.Q/R)*(1/T - 1/st.Tm)) : st.A;
+  const J = A*Math.exp(-G/(kB*T));
+  return { T, dGv, r, Gh, G, A, J, ratio: G/(kB*T) };
+};
+function setRef(){ const c = calc(st.tr,'hom'); st.ref = { r:c.r, G:c.Gh }; }
+
+function readouts(){
+  const c = calc(st.tr, st.mode), N = c.J*st.t, d = N > 0 ? N**(-1/3) : Infinity;
+  K.$('#figs').innerHTML = [
+    ['Critical radius r*', K.fmt(c.r*1e9,3), 'nm', ''],
+    [`Barrier ΔG*${st.mode==='het'?'<sub>het</sub>':''}`, K.fmt(c.G,3), 'J', 'hot'],
+    ['ΔG*/k<sub>B</sub>T', K.fmt(c.ratio,3), '', ''],
+    ['Nucleation rate J', K.fmt(c.J,3), 'm⁻³ s⁻¹', ''],
+    ['Grain size d', N >= 1 ? lenFmt(d) : 'no nuclei', '', 'cold']
+  ].map(([k,v,u,cl])=>`<div class="fv ${cl}"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div></div>`).join('');
+  const s = K.fmt;
+  K.$('#steps').innerHTML = [
+    `ΔG<sub>v</sub> = ΔH<sub>v</sub>(1 − T/T<sub>m</sub>) = <b>${s(c.dGv,3)} J m⁻³</b> at T = ${s(c.T,4)} K`,
+    `r* = 2γ/ΔG<sub>v</sub> = 2 × ${st.ga.toFixed(3)} / ${s(c.dGv,3)} = <b>${s(c.r,3)} m</b>`,
+    `ΔG* = 16πγ³/(3ΔG<sub>v</sub>²) = <b>${s(c.Gh,3)} J</b>${st.mode==='het'?`, × f(θ) = ${fth(st.th).toFixed(3)} → <b>${s(c.G,3)} J</b>`:''}`,
+    `J = A exp(−ΔG*/k<sub>B</sub>T) = ${s(c.A,3)} × exp(−${s(c.ratio,4)}) = <b>${s(c.J,3)} m⁻³ s⁻¹</b>`,
+    N >= 1 ? `N = J × 1 m³ × ${s(st.t,2)} s = ${s(N,3)} nuclei, so d ≈ (1/N)<sup>1/3</sup> = <b>${lenFmt(d)}</b>` : `Fewer than one nucleus per m³ in ${s(st.t,2)} s: the melt stays supercooled`
+  ].map(x=>`<li><span>${x}</span></li>`).join('');
+}
+function lenFmt(m){ if (!isFinite(m)) return '∞';
+  if (m >= 1) return K.fmt(m,3)+' m'; if (m >= 1e-3) return K.fmt(m*1e3,3)+' mm';
+  if (m >= 1e-6) return K.fmt(m*1e6,3)+' μm'; return K.fmt(m*1e9,3)+' nm'; }
+
+function drawGR(){
+  const ref = st.ref, xmax = 3*ref.r*1e9, c = calc(st.tr,'hom'), f0 = fth(st.th);
+  const f = K.frame(gr, { x:[0,xmax], y:[-2.2*ref.G, 2.6*ref.G], xlab:'Nucleus radius r (nm)', ylab:'ΔG(r) (J)', m:{l:78} });
+  let s = K.axes(f, { yf: v => K.fmtT(v,2) });
+  s += `<line x1="${f.x0}" x2="${f.x1}" y1="${f.sy(0)}" y2="${f.sy(0)}" stroke="var(--ink)" stroke-width="1"/>`;
+  const rs = K.range(0, xmax, 200).map(x => x*1e-9);
+  const vol = r => -4/3*Math.PI*r**3*c.dGv, sur = r => 4*Math.PI*r**2*st.ga;
+  s += K.path(f, rs.map(r=>[r*1e9, vol(r)]), 'stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 5"');
+  s += K.path(f, rs.map(r=>[r*1e9, sur(r)]), 'stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 5"');
+  s += K.path(f, rs.map(r=>[r*1e9, f0*(vol(r)+sur(r))]), `stroke="var(--cool)" stroke-width="${st.mode==='het'?3.5:2}"`);
+  s += K.path(f, rs.map(r=>[r*1e9, vol(r)+sur(r)]), `stroke="var(--accent)" stroke-width="${st.mode==='hom'?3.5:2}"`);
+  const X = f.sx(c.r*1e9);
+  if (X < f.x1 - 20){
+    const Y = f.sy(c.Gh), Yh = f.sy(c.Gh*f0);
+    s += `<line x1="${X}" x2="${X}" y1="${Y}" y2="${f.sy(0)}" stroke="var(--ink)" stroke-dasharray="3 3"/>`;
+    s += `<circle cx="${X}" cy="${Y}" r="5" fill="var(--accent)"/><circle cx="${X}" cy="${Yh}" r="5" fill="var(--cool)"/>`;
+    s += `<text class="lbl" x="${X+8}" y="${Math.max(f.y1+14,Y-8)}" font-weight="700">ΔG* = ${K.fmtT(c.Gh,3)} J</text>`;
+    s += `<text class="lbl" x="${X+6}" y="${f.sy(0)+18}">r* = ${K.fmtT(c.r*1e9,3)} nm</text>`;
+    const vx = f.sx(xmax*0.06);
+    s += `<text class="lbl" x="${vx}" y="${f.sy(-1.9*ref.G)}" fill="var(--muted)">volume term −⁴⁄₃πr³ΔG<tspan baseline-shift="sub" font-size="10">v</tspan></text>`;
+    s += `<text class="lbl" x="${vx}" y="${f.sy(2.35*ref.G)}" fill="var(--muted)">surface term 4πr²γ</text>`;
+    s += `<text class="lbl" x="${f.x0+8}" y="${f.sy(0)-8}" fill="var(--muted)">nuclei shrink ←</text>`;
+    if (X + 110 < f.x1) s += `<text class="lbl" x="${f.x1-8}" y="${f.sy(0)-8}" text-anchor="end" fill="var(--muted)">→ nuclei grow</text>`;
+  } else s += `<text class="lbl" x="${f.x0+12}" y="${f.y1+22}">r* = ${K.fmtT(c.r*1e9,3)} nm is off scale: the barrier is huge this close to T<tspan baseline-shift="sub" font-size="10">m</tspan>. Press "Rescale".</text>`;
+  gr.innerHTML = s;
+}
+
+function drawJT(){
+  const trs = K.range(0.3, 0.999, 240), top = 10**(Math.ceil(Math.log10(st.A))+2), bot = top/1e42;
+  const f = K.frame(jt, { x:[0.3*st.Tm, st.Tm], y:[bot, top], ylog:true, xlab:'Temperature T (K)', ylab:'J (m⁻³ s⁻¹)' });
+  let s = K.axes(f, { yticks: K.logTicks(bot, top).filter((_,i)=>i%7===0) });
+  const ok = v => Math.max(v, bot*1e-3);
+  s += K.path(f, trs.map(tr=>[tr*st.Tm, ok(calc(tr,'het').J)]), `stroke="var(--cool)" stroke-width="${st.mode==='het'?3:1.8}"`);
+  s += K.path(f, trs.map(tr=>[tr*st.Tm, ok(calc(tr,'hom').J)]), `stroke="var(--accent)" stroke-width="${st.mode==='hom'?3:1.8}"`);
+  const c = calc(st.tr, st.mode), X = f.sx(c.T), Y = f.sy(Math.max(c.J, bot));
+  s += `<line x1="${X}" x2="${X}" y1="${f.y1}" y2="${f.y0}" stroke="var(--ink)" stroke-dasharray="3 3"/>`;
+  s += `<circle cx="${X}" cy="${Y}" r="5" fill="var(--ink)"/>`;
+  const xm = f.sx(st.Tm); s += `<text class="lbl" x="${xm-4}" y="${f.y1+14}" text-anchor="end">T<tspan baseline-shift="sub" font-size="10">m</tspan></text>`;
+  jt.innerHTML = s;
+}
+
+function drawMic(){
+  const W = mic.clientWidth, H = mic.clientHeight, dpr = Math.min(2, window.devicePixelRatio||1);
+  mic.width = Math.round(W*dpr); mic.height = Math.round(H*dpr);
+  const g = mic.getContext('2d'), w = mic.width, h = mic.height, c = calc(st.tr, st.mode), N = c.J*st.t;
+  const cap = K.$('#miccap'), ink = K.color('var(--ink)');
+  if (N < 1){ const gr2 = g.createLinearGradient(0,0,w,h); gr2.addColorStop(0, K.heat(0.62)); gr2.addColorStop(1, K.heat(0.78));
+    g.fillStyle = gr2; g.fillRect(0,0,w,h); g.fillStyle = '#fff'; g.font = `${15*dpr}px sans-serif`; g.textAlign='center';
+    g.fillText('Still liquid: no nuclei have formed', w/2, h/2); cap.textContent = 'Fewer than one nucleus per cubic metre in the chosen time.'; return; }
+  const d = N**(-1/3), cell = d/st.fov*w;
+  const minCell = 3*dpr, shownCell = Math.max(cell, minCell);
+  const cols = Math.ceil(w/shownCell)+2, rows = Math.ceil(h/shownCell)+2, rnd = K.rng(11), seeds = [];
+  for (let j=0;j<rows;j++) for (let i=0;i<cols;i++) seeds.push([(i-1+rnd())*shownCell, (j-1+rnd())*shownCell, 120+Math.floor(rnd()*115)]);
+  const img = g.createImageData(w,h), D = img.data;
+  for (let y=0;y<h;y++){ const j = Math.floor(y/shownCell)+1;
+    for (let x=0;x<w;x++){ const i = Math.floor(x/shownCell)+1; let b1=1e18,b2=1e18,k1=0;
+      for (let jj=j-1;jj<=j+1;jj++){ if (jj<0||jj>=rows) continue; for (let ii=i-1;ii<=i+1;ii++){ if (ii<0||ii>=cols) continue;
+        const sd = seeds[jj*cols+ii], dd = (sd[0]-x)**2+(sd[1]-y)**2; if (dd<b1){b2=b1;b1=dd;k1=jj*cols+ii;} else if (dd<b2) b2=dd; } }
+      const edge = Math.sqrt(b2)-Math.sqrt(b1) < 1.2*dpr, v = edge ? 40 : seeds[k1][2], o = (y*w+x)*4;
+      D[o]=v; D[o+1]=v; D[o+2]=v+8; D[o+3]=255; } }
+  g.putImageData(img,0,0);
+  // scale bar
+  const bar = st.fov/4, bpx = w/4; g.fillStyle = '#fff'; g.fillRect(12*dpr, h-22*dpr, bpx+12*dpr, 16*dpr);
+  g.fillStyle = '#111'; g.fillRect(18*dpr, h-16*dpr, bpx, 4*dpr); g.font = `${12*dpr}px sans-serif`; g.textAlign='left';
+  cap.textContent = cell < minCell ? `Grains (${lenFmt(d).replace(/<[^>]+>/g,'')}) are finer than this field of view can show. Choose a smaller field.`
+    : cell > w ? `One grain fills the field: d ≈ ${lenFmt(d).replace(/<[^>]+>/g,'')}, effectively a single crystal at this scale. Scale bar ${lenFmt(bar).replace(/<[^>]+>/g,'')}.`
+    : `Schematic micrograph, grain size ≈ ${lenFmt(d).replace(/<[^>]+>/g,'')}. Scale bar ${lenFmt(bar).replace(/<[^>]+>/g,'')}.`;
+  void ink;
+}
+function drawCap(){ const th = st.th*Math.PI/180, r = 22, cy = 46, cx = 55, h0 = r*Math.cos(th);
+  let s = `<line x1="4" x2="106" y1="${cy}" y2="${cy}" stroke="var(--ink)" stroke-width="2"/>`;
+  if (st.th < 179){ const a = r*Math.sin(th), large = st.th > 90 ? 1 : 0;
+    s += `<path d="M${cx-a},${cy} A${r},${r} 0 ${large} 1 ${cx+a},${cy} Z" fill="var(--p-alpha)" stroke="var(--cool)" stroke-width="1.5"/>`;
+    s += `<text x="${cx+a+3}" y="${cy-4}" font-size="11">θ</text>`; }
+  else s += `<circle cx="${cx}" cy="${cy-r-1}" r="${r}" fill="var(--p-alpha)" stroke="var(--cool)" stroke-width="1.5"/>`;
+  void h0; K.$('#capsvg').innerHTML = s; }
+
+let raf = 0;
+const draw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { readouts(); drawGR(); drawJT(); drawMic(); drawCap(); }); };
+const sTr = K.slider('tr', v => { st.tr = v; draw(); }, v => `${v.toFixed(3)} (${Math.round(v*st.Tm)} K)`);
+const sGa = K.slider('ga', v => { st.ga = v; draw(); }, v => `${v.toFixed(3)} J m⁻²`);
+const sHv = K.slider('hv', v => { st.hv = v*1e9; draw(); }, v => `${v.toFixed(2)}×10<sup>9</sup> J m⁻³`);
+const sTh = K.slider('th', v => { st.th = v; draw(); }, v => `${v}°, f = ${fth(v).toFixed(3)}`);
+const sA = K.slider('la', v => { st.A = 10**v; draw(); }, v => K.fmt(10**v,3)+' m⁻³ s⁻¹');
+const sT = K.slider('tt', v => { st.t = 10**v; draw(); }, v => K.fmt(10**v,2)+' s');
+const sQ = K.slider('q', v => { st.Q = v*1e3; draw(); }, v => `${v} kJ mol⁻¹`);
+K.seg('mode', v => { st.mode = v; draw(); });
+K.seg('fov', v => { st.fov = +v; draw(); });
+K.$('#dif').addEventListener('change', e => { st.dif = e.target.checked; K.$('#qbox').hidden = !st.dif; draw(); });
+function load(k){ const p = P[k]; st.p = k; st.Tm = p.Tm; sGa.set(p.ga); sHv.set(+(p.hv/1e9).toFixed(3)); st.hv = p.hv;
+  sA.set(Math.log10(p.A)); st.A = p.A; sT.set(0); sTr.set(p.tr); setRef(); draw(); }
+K.seg('preset', load);
+// rescale button inside figure area
+const rb = document.createElement('button'); rb.textContent = 'Rescale'; rb.style.cssText = 'position:absolute;right:10px;top:10px;min-height:36px;padding:6px 12px';
+rb.addEventListener('click', () => { setRef(); draw(); }); gr.parentElement.appendChild(rb);
+sTh.upd(); sQ.upd(); load('ex');
+K.watch(gr, draw); K.watch(mic, draw);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "code": "MATS201",
+  "title": "Interactive simulations",
+  "summary": "Live models from the lectures on metals, polymers, ceramics, glasses and composites.",
+  "lede": "Each page is a live model from the lectures. Move the sliders, watch the plots respond, and check your answers to the worked examples. Everything runs in your browser, on a laptop or phone.",
+  "sets": [
+    {
+      "folder": "metals",
+      "heading": "Metals",
+      "blurb": "Phase changes, heat treatment, heat flow and forming.",
+      "build": "metals/tools/build.py",
+      "pages": "metals/dist",
+      "order": ["gibbs", "nucleation", "solidification", "binary-phase-diagram",
+                "fe-c-diagram", "heat-flow", "quench", "carburising",
+                "friction-hill", "work-hardening"]
+    },
+    {
+      "folder": "nonmetals",
+      "heading": "Polymers, ceramics, glasses and composites",
+      "blurb": "Viscoelasticity, brittle fracture, glass forming and fibre composites.",
+      "pages": "nonmetals"
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<!--HEAD-->
+<title>Work Hardening and Formability</title>
+<style>
+/*THEME*/
+#ll{touch-action:none;cursor:grab}
+.num2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.num2 label{font-size:13px;color:var(--muted);display:block}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div class="crumb">MATS201 · Metals · Forming processes</div>
+  <h1>Cold work buys strength by spending ductility; the strain-hardening index n sets the exchange rate</h1>
+  <p class="lede">Below about 0.4T<sub>m</sub> a metal hardens as it deforms, following σ<sub>t</sub> = Kε<sub>t</sub><sup>n</sup>. It necks when the true strain reaches n. Pre-strain the metal, as in cold rolling, and the yield stress rises while the strain left before necking shrinks.</p>
+</div></header>
+
+<main class="band"><div class="wrap main">
+  <section class="stage">
+    <div class="figs" id="figs"></div>
+    <div class="fig tall"><svg id="ss" role="img" aria-label="True and engineering stress–strain curves"></svg></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>True stress σ<sub>t</sub> = F/A<sub>t</sub></span><span><i style="background:var(--cool)"></i>Engineering stress σ = F/A<sub>0</sub></span><span><i class="sw" style="background:var(--accent-soft)"></i>Shaded: forming work per volume</span></div>
+    <div class="row2">
+      <div><div class="fig"><svg id="ll" role="img" aria-label="Log–log true stress against true strain with two draggable points"></svg></div><p class="figcap" style="margin-top:6px">On log axes, Hollomon's law is a straight line of slope n. Drag the two measured points.</p></div>
+      <div class="panel" style="align-self:start"><h3>n from two measurements</h3>
+        <div class="num2"><div><label for="e1">ε<sub>t,1</sub></label><input type="number" id="e1" step="any" value="0.18"></div><div><label for="s1">σ<sub>t,1</sub> (MPa)</label><input type="number" id="s1" step="any" value="185"></div>
+        <div><label for="e2">ε<sub>t,2</sub></label><input type="number" id="e2" step="any" value="0.3"></div><div><label for="s2">σ<sub>t,2</sub> (MPa)</label><input type="number" id="s2" step="any" value="225"></div></div>
+        <div class="eq" id="nres"></div>
+        <button id="use">Use this n and K above</button>
+        <p class="note" style="margin-top:8px">Preset to the slide's example problem: 185 MPa at 0.18 and 225 MPa at 0.3.</p></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="panel">
+      <h3>Material (typical annealed values)</h3>
+      <select id="mat"></select>
+      <h3 style="margin-top:14px">Working temperature</h3>
+      <div class="seg" id="mode"><button data-v="cold" aria-pressed="true">Cold, T ≲ 0.4T<sub>m</sub></button><button data-v="hot">Hot, T ≳ 0.5T<sub>m</sub></button></div>
+      <div class="ctl" id="kbox"><label for="K"><span>Strength coefficient K</span> <output id="K-o"></output></label><input type="range" id="K" min="100" max="3000" step="5" value="600"></div>
+      <div class="ctl" id="nbox"><label for="n"><span>Strain-hardening index n</span> <output id="n-o"></output></label><input type="range" id="n" min="0.02" max="0.6" step="0.005" value="0.21"></div>
+      <div class="ctl" id="ybox" hidden><label for="Y"><span>Hot flow stress Y</span> <output id="Y-o"></output></label><input type="range" id="Y" min="20" max="400" step="5" value="225"></div>
+      <div class="ctl"><label for="ep"><span>Prior cold work (true strain)</span> <output id="ep-o"></output></label><input type="range" id="ep" min="0" max="0.5" step="0.005" value="0"></div>
+      <h3 style="margin-top:6px">Forming work → heat</h3>
+      <div class="ctl"><label for="ef"><span>Forming strain</span> <output id="ef-o"></output></label><input type="range" id="ef" min="0.05" max="1.4" step="0.005" value="0.693"><div class="hint">Halving the thickness gives ε = ln 2 = 0.693.</div></div>
+      <div class="num2"><div><label for="rho">ρ (kg m⁻³)</label><input type="number" id="rho" value="7900"></div><div><label for="c">c (J kg⁻¹ K⁻¹)</label><input type="number" id="c" value="650"></div></div>
+      <div class="ctl"><label for="beta"><span>Fraction of work turned to heat</span> <output id="beta-o"></output></label><input type="range" id="beta" min="0.5" max="1" step="0.01" value="0.75"></div>
+      <button id="ex">Slide example: hot forge a steel cube to half height</button>
+    </div>
+  </aside>
+</div></main>
+
+<section class="band lower"><div class="wrap cards">
+  <div class="card"><h3>Try this</h3><ol>
+    <li>Raise n while keeping K fixed. Why does the uniform elongation increase? Link this to the slide's point that a high n gives good stretch formability in deep drawing.</li>
+    <li>Pre-strain the low-carbon steel to 0.15, as in cold rolling. By how much does the yield stress rise, and how much uniform strain is left for a later drawing operation?</li>
+    <li>Switch to hot working. Why does the engineering curve fall straight after yield, and why doesn't that matter in hot forging?</li>
+    <li>Check the slide example: the temperature rise from hot forging a steel cube to half its height. Would cold forging the same cube heat it more or less?</li>
+  </ol></div>
+  <div class="card"><h3>The model</h3>
+    <div class="eq">Cold: σ<sub>t</sub> = Kε<sub>t</sub><sup>n</sup>; &nbsp; hot: σ<sub>t</sub> = Y</div>
+    <div class="eq">ε<sub>t</sub> = ln(1 + ε), &nbsp; σ = σ<sub>t</sub>/(1 + ε)</div>
+    <div class="eq">Necking (Considère): ε<sub>t</sub> = n, &nbsp; UTS = Kn<sup>n</sup>e<sup>−n</sup></div>
+    <div class="eq">n = ln(σ<sub>2</sub>/σ<sub>1</sub>) / ln(ε<sub>2</sub>/ε<sub>1</sub>)</div>
+    <div class="eq">W/V = ∫σ<sub>t</sub> dε<sub>t</sub>, &nbsp; ΔT = βW/(Vρc)</div>
+    <p class="note">The elastic part uses E. Yield is where Eε meets Kε<sup>n</sup>. After necking, the engineering curve depends on the neck geometry and is not drawn.</p></div>
+  <div class="card"><h3>Sources</h3>
+    <p class="note">K and n are typical values for annealed alloys from Callister (Table 6.4); n for hot-rolled (≈0.1) and cold-rolled (≈0.25) strip steel is from the slides. The two-point example and the forging temperature-rise example are the slide's own problems.</p></div>
+</div></section>
+
+<script>
+/*KIT*/
+{
+const MATS = [ ['Low-carbon steel', 600, 0.21, 207], ['Hot-rolled strip steel (slide)', 600, 0.10, 207], ['Cold-rolled strip steel (slide)', 600, 0.25, 207],
+  ['304 stainless steel', 1400, 0.44, 193], ['Copper', 530, 0.44, 110], ['Naval brass', 585, 0.21, 100], ['2024-T3 aluminium', 780, 0.17, 72],
+  ['AZ31B magnesium', 450, 0.16, 45], ['4340 steel (tempered)', 2650, 0.12, 207] ];
+const st = { K:600, n:0.21, E:207e3, mode:'cold', Y:225, ep:0, ef:0.693, rho:7900, c:650, beta:0.75, p:[[0.18,185],[0.3,225]] };
+const $ = K.$, ss = $('#ss'), ll = $('#ll');
+const ey = () => (st.K/st.E)**(1/(1-st.n));
+const sigT = e => st.mode === 'hot' ? Math.min(st.E*e, st.Y) : (e < ey() ? st.E*e : st.K*e**st.n);
+const work = e => { if (st.mode === 'hot') return st.Y*e; const y = ey(); return e <= y ? 0.5*st.E*e*e : 0.5*st.E*y*y + st.K*(e**(st.n+1) - y**(st.n+1))/(st.n+1); };
+function readouts(){
+  const hot = st.mode === 'hot', uts = hot ? st.Y*Math.exp(-st.Y/st.E) : st.K*st.n**st.n*Math.exp(-st.n);
+  const y0 = hot ? st.Y : st.K*ey()**st.n, yCW = hot ? st.Y : sigT(Math.max(st.ep, ey()));
+  const rem = hot ? 0 : Math.max(0, st.n - st.ep);
+  const dT = st.beta*work(st.ef)*1e6/(st.rho*st.c);
+  $('#figs').innerHTML = [['Yield stress', K.fmt(st.ep > 0 && !hot ? yCW : y0, 3), 'MPa', 'hot'], ['UTS (annealed)', K.fmt(uts,3), 'MPa', ''],
+    ['Uniform elongation left', hot ? '≈ 0' : K.fmt((Math.exp(rem)-1)*100,3), '%', 'cold'], ['Forming work', K.fmt(work(st.ef),3), 'MJ m⁻³', ''], ['Temperature rise', K.fmt(dT,3), '°C', 'hot']]
+    .map(([k,v,u,c])=>`<div class="fv ${c}"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div></div>`).join('');
+}
+function drawSS(){
+  const emax = Math.max(0.6, st.ef*1.1, st.n*1.6), smax = Math.max(sigT(emax), st.mode==='hot'?st.Y:0)*1.1;
+  const f = K.frame(ss, { x:[0, emax], y:[0, smax], xlab:'Strain (true ε<tspan baseline-shift="sub" font-size="10">t</tspan> or engineering ε)', ylab:'Stress (MPa)' });
+  let s = '';
+  const es = K.range(0, st.ef, 120);
+  s += K.area(f, [[0,0], ...es.map(e => [e, sigT(e)]), [st.ef, 0]], 'fill="var(--accent-soft)"');
+  s += K.axes(f);
+  if (st.ep > 0 && st.mode === 'cold'){ const X = f.sx(st.ep), sy = sigT(Math.max(st.ep, ey()));
+    s += `<rect x="${f.x0}" y="${f.y1}" width="${X-f.x0}" height="${f.ih}" fill="var(--panel)" opacity=".7"/>`;
+    s += `<line x1="${X}" x2="${X}" y1="${f.sy(sy)}" y2="${f.y0}" stroke="var(--ink)" stroke-dasharray="4 3"/>`;
+    s += `<text class="lbl" x="${f.x0+8}" y="${f.y1+18}" fill="var(--muted)">already used by prior cold work</text>`;
+    s += K.path(f, [[st.ep - sy/st.E, 0], [st.ep, sy]], 'stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 3"'); }
+  const eT = K.range(0, emax, 300);
+  s += K.path(f, eT.map(e => [e, sigT(e)]), 'stroke="var(--accent)" stroke-width="3.2"');
+  const eNeck = st.mode === 'hot' ? st.Y/st.E : st.n;
+  s += K.path(f, eT.filter(e => e <= eNeck).map(e => [Math.exp(e)-1, sigT(e)/Math.exp(e)]), 'stroke="var(--cool)" stroke-width="2.6" stroke-dasharray="7 4"');
+  if (st.mode === 'cold'){ const X = f.sx(Math.exp(st.n)-1), Y = f.sy(sigT(st.n)/Math.exp(st.n));
+    s += `<circle cx="${X}" cy="${Y}" r="6" fill="var(--cool)"/><text class="lbl" x="${X+8}" y="${Y+20}" fill="var(--cool)" font-weight="700">UTS: necking starts at ε<tspan baseline-shift="sub" font-size="10">t</tspan> = n</text>`;
+    const Xt = f.sx(st.n); s += `<line x1="${Xt}" x2="${Xt}" y1="${f.sy(sigT(st.n))}" y2="${f.y0}" stroke="var(--accent)" stroke-dasharray="2 3"/>`; }
+  s += `<text class="lbl" x="${f.sx(st.ef)}" y="${f.sy(sigT(st.ef)*0.45)}" text-anchor="end" dx="-8" font-weight="700">W/V = ${K.fmtT(work(st.ef),3)} MJ m⁻³</text>`;
+  ss.innerHTML = s;
+}
+let FL = null;
+function nK(){ const [[e1,s1],[e2,s2]] = st.p; const n = Math.log(s2/s1)/Math.log(e2/e1); return [n, s1/e1**n]; }
+function drawLL(){
+  const f = FL = K.frame(ll, { x:[0.01, 1], y:[10, 2000], xlog:true, ylog:true, xlab:'True strain ε<tspan baseline-shift="sub" font-size="10">t</tspan>', ylab:'True stress (MPa)', m:{l:58} });
+  let s = K.axes(f, { xticks:[0.01,0.1,1], yticks:[10,100,1000], xf:v=>String(v), yf:v=>String(v) });
+  const [n, Kk] = nK();
+  if (isFinite(n)) s += K.path(f, [[0.01, Kk*0.01**n], [1, Kk]], 'stroke="var(--accent)" stroke-width="2.5"');
+  if (st.mode === 'cold') s += K.path(f, [[0.01, st.K*0.01**st.n], [1, st.K]], 'stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"');
+  st.p.forEach(([e,sg],i) => s += `<circle cx="${f.sx(e)}" cy="${f.sy(sg)}" r="9" fill="var(--bg)" stroke="var(--accent)" stroke-width="3"/><text class="lbl" x="${f.sx(e)+12}" y="${f.sy(sg)+(i?-10:18)}">(${K.fmtT(e,2)}, ${K.fmtT(sg,3)})</text>`);
+  s += `<text class="lbl" x="${f.x0+8}" y="${f.y1+16}" fill="var(--muted)">dashed: current material</text>`;
+  ll.innerHTML = s;
+  $('#nres').innerHTML = isFinite(n) ? `n = ln(${K.fmt(st.p[1][1],3)}/${K.fmt(st.p[0][1],3)}) / ln(${K.fmt(st.p[1][0],3)}/${K.fmt(st.p[0][0],3)}) = <b>${n.toFixed(2)}</b>, &nbsp; K = ${K.fmt(Kk,3)} MPa` : 'Enter two different strains.';
+  ['e1','s1','e2','s2'].forEach((id,i) => { const el = $('#'+id); if (document.activeElement !== el) el.value = +st.p[i>>1][i&1].toPrecision(3); });
+}
+let raf = 0; const draw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { readouts(); drawSS(); drawLL(); }); };
+const sK = K.slider('K', v => { st.K = v; draw(); }, v => `${v} MPa`);
+const sN = K.slider('n', v => { st.n = v; draw(); }, v => v.toFixed(3));
+const sY = K.slider('Y', v => { st.Y = v; draw(); }, v => `${v} MPa`);
+const sEp = K.slider('ep', v => { st.ep = v; draw(); }, v => v.toFixed(3));
+const sEf = K.slider('ef', v => { st.ef = v; draw(); }, v => v.toFixed(3));
+const sB = K.slider('beta', v => { st.beta = v; draw(); }, v => `${Math.round(v*100)}%`);
+const setMode = K.seg('mode', v => { st.mode = v; $('#kbox').hidden = $('#nbox').hidden = v === 'hot'; $('#ybox').hidden = v !== 'hot'; draw(); });
+$('#mat').innerHTML = MATS.map((m,i) => `<option value="${i}">${m[0]}</option>`).join('');
+$('#mat').addEventListener('change', e => { const m = MATS[+e.target.value]; st.E = m[3]*1e3; sK.set(m[1]); sN.set(m[2]); });
+['rho','c'].forEach(id => $('#'+id).addEventListener('input', e => { const v = parseFloat(e.target.value); if (v > 0){ st[id] = v; draw(); } }));
+['e1','s1','e2','s2'].forEach((id,i) => $('#'+id).addEventListener('input', e => { const v = parseFloat(e.target.value); if (v > 0){ st.p[i>>1][i&1] = v; draw(); } }));
+$('#use').addEventListener('click', () => { const [n,Kk] = nK(); if (isFinite(n) && n > 0){ setMode('cold'); st.mode = 'cold'; $('#kbox').hidden = $('#nbox').hidden = false; $('#ybox').hidden = true; sK.set(Math.round(Math.min(3000, Kk))); sN.set(Math.min(0.6, n)); } });
+$('#ex').addEventListener('click', () => { setMode('hot'); st.mode = 'hot'; $('#kbox').hidden = $('#nbox').hidden = true; $('#ybox').hidden = false;
+  sY.set(225); sEf.set(0.693); sB.set(0.75); st.rho = 7900; st.c = 650; $('#rho').value = 7900; $('#c').value = 650; draw(); });
+K.drag(ll, () => FL, (e, sg, ev) => { let i = 0, best = 1e9; st.p.forEach(([pe,ps],j) => { const d = Math.abs(Math.log(pe/e)) + Math.abs(Math.log(ps/sg)); if (d < best){ best = d; i = j; } });
+  st.p[i] = [Math.min(1, Math.max(0.01, e)), Math.min(2000, Math.max(10, sg))]; draw(); });
+[sK,sN,sY,sEp,sEf,sB].forEach(x => x.upd()); draw();
+K.watch(ss, draw); K.watch(ll, draw);
+}
+</script>
+</body>
+</html>

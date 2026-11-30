@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<!--HEAD-->
+<title>Iron–Carbon Diagram Explorer</title>
+<style>
+/*THEME*/
+#pd{cursor:crosshair;touch-action:none}
+.micro{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:720px){.micro{grid-template-columns:minmax(0,280px) minmax(0,1fr);align-items:start}}
+.mwrap{position:relative;width:100%;max-width:280px;aspect-ratio:1;margin:0 auto;border-radius:50%;overflow:hidden;border:3px solid var(--ink)}
+.mwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+tr.on td{background:var(--accent-soft);font-weight:700}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div class="crumb">MATS201 · Metals · Heat treatment (steels) · builds on MATS105</div>
+  <h1>Carbon content decides how much ferrite, pearlite and cementite a slowly cooled steel ends up with</h1>
+  <p class="lede">The steel corner of the Fe–C diagram. Pick a carbon content, heat it into austenite, and cool it slowly through 727 °C. The lever rule predicts the micrograph you saw in the lab.</p>
+</div></header>
+
+<main class="band"><div class="wrap main">
+  <section class="stage">
+    <div class="figs" id="figs"></div>
+    <div class="fig tall"><svg id="pd" role="img" aria-label="Iron–carbon phase diagram, steel region"></svg></div>
+    <div class="micro">
+      <div><div class="mwrap"><canvas id="mic" aria-label="Schematic optical micrograph"></canvas></div><p class="figcap" style="margin-top:8px;text-align:center" id="miccap"></p></div>
+      <div><h3>Phases present</h3><div class="bars" id="phb"></div>
+        <h3 style="margin-top:14px">Microconstituents</h3><div class="bars" id="mcb"></div>
+        <p class="note" id="lever" style="margin-top:8px"></p></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="panel">
+      <h3>MATS105 lab samples</h3>
+      <div class="seg" id="lab"><button data-c="0.07">A 0.07</button><button data-c="0.25">B 0.25</button><button data-c="0.4" aria-pressed="true">C 0.4</button><button data-c="0.8">D 0.8</button><button data-c="1.2">E 1.2</button></div>
+      <div class="ctl"><label for="C"><span>Carbon content</span> <output id="C-o"></output></label><input type="range" id="C" min="0" max="2.1" step="0.01" value="0.4"></div>
+      <div class="ctl"><label for="T"><span>Temperature</span> <output id="T-o"></output></label><input type="range" id="T" min="400" max="1150" step="1" value="650"></div>
+      <div class="seg"><button id="cool" class="primary">Austenitise, then cool slowly</button></div>
+      <label class="check"><input type="checkbox" id="win" checked> Show heat-treatment temperature windows</label>
+      <table id="cls"><thead><tr><th>Steel type</th><th class="num">wt% C</th><th>Use</th></tr></thead><tbody></tbody></table>
+      <p class="note" style="margin-top:8px">Steel classes from the MATS105 revision slide.</p>
+    </div>
+  </aside>
+</div></main>
+
+<section class="band lower"><div class="wrap cards">
+  <div class="card"><h3>Try this</h3><ol>
+    <li>For lab sample C (0.4 wt% C), predict the fractions of proeutectoid ferrite and pearlite by hand. Then check, and compare with the micrograph you sketched in MATS105.</li>
+    <li>Find the carbon content that gives 50% pearlite. Where does it sit in the steel classes?</li>
+    <li>Sample E (1.2 wt%) has a cementite network on the prior austenite grain boundaries. Why does that make it brittle, even though cementite is hard?</li>
+    <li>Annealing is done at 800–950 °C. Why must a 0.4 wt% C steel be held above about 800 °C rather than just above 727 °C to be fully austenitised?</li>
+  </ol></div>
+  <div class="card"><h3>Lever rule just below 727 °C</h3>
+    <div class="eq">W<sub>pearlite</sub> = (C<sub>0</sub> − 0.022)/(0.76 − 0.022)</div>
+    <div class="eq">W<sub>Fe₃C′</sub> = (C<sub>0</sub> − 0.76)/(6.70 − 0.76)</div>
+    <div class="eq">W<sub>α</sub> (total) = (6.70 − C<sub>0</sub>)/(6.70 − 0.022)</div>
+    <p class="note">The first applies to hypoeutectoid steels and the second to hypereutectoid steels. Fe₃C′ is proeutectoid cementite. Eutectoid point: 0.76 wt% C, 727 °C.</p></div>
+  <div class="card"><h3>About this diagram</h3>
+    <p class="note">The key points (912 °C, 727 °C at 0.76 wt% C, 0.022 wt% maximum solubility in ferrite, 2.14 wt% at 1147 °C, cementite at 6.70 wt%) are the standard values in Callister. The A3 line is a smooth fit through them, so read intermediate temperatures to about ±10 °C. Equilibrium (slow) cooling is assumed: quenching bypasses this diagram entirely. See the quenching and CCT simulation for that. The micrograph is schematic, with ferrite light and pearlite dark as after a nital etch.</p></div>
+</div></section>
+
+<script>
+/*KIT*/
+{
+const CE = 0.76, TE = 727, CA = 0.022, CFC = 6.70, CG = 2.14, TG = 1147;
+const A3T = c => 912 - 320.6*c + 101.6*c*c;
+const A3C = T => (320.6 - Math.sqrt(320.6**2 - 4*101.6*(912-T)))/(2*101.6);
+const AcmC = T => CE + (T-TE)*(CG-CE)/(TG-TE);
+const aC = T => T >= TE ? CA*(912-T)/(912-TE) : 0.005 + (CA-0.005)*((T-400)/(TE-400))**1.5;
+const CLS = [['Dead mild',0.05,0.15,'Stampings'],['Mild',0.1,0.3,'Plate'],['Medium carbon',0.3,0.6,'Fastenings'],['High carbon',0.6,0.9,'Rails, hand tools'],['Tool steel',0.9,1.4,'Cutting tools, bearings']];
+const st = { C:0.4, T:650, win:true, anim:0 };
+const ph = (n,c,w,col) => ({n,c,w,col});
+function state(C, T){
+  if (T >= TE){
+    if (T < 912 && C <= aC(T)) return { reg:'α (ferrite)', ph:[ph('Ferrite α',C,1,'--p-alpha')], mc:[['Ferrite',1,'--p-alpha']], g:{f:1} };
+    if (T < 912 && C < A3C(T)){ const a = aC(T), b = A3C(T), wa = (b-C)/(b-a);
+      return { reg:'α + γ', tie:[a,b], ph:[ph('Ferrite α',a,wa,'--p-alpha'), ph('Austenite γ',b,1-wa,'--p-liq')], mc:[['Ferrite (forming)',wa,'--p-alpha'],['Austenite',1-wa,'--p-liq']], g:{f:wa, aus:true} }; }
+    if (C <= AcmC(T)) return { reg:'γ (austenite)', ph:[ph('Austenite γ',C,1,'--p-liq')], mc:[['Austenite',1,'--p-liq']], g:{aus:true} };
+    const a = AcmC(T), wc = (C-a)/(CFC-a);
+    return { reg:'γ + Fe₃C', tie:[a,CFC], ph:[ph('Austenite γ',a,1-wc,'--p-liq'), ph('Cementite Fe₃C',CFC,wc,'--p-beta')], mc:[['Austenite',1-wc,'--p-liq'],['Proeutectoid cementite',wc,'--p-beta']], g:{aus:true, net:wc} };
+  }
+  const a = aC(T);
+  if (C <= a) return { reg:'α (ferrite)', ph:[ph('Ferrite α',C,1,'--p-alpha')], mc:[['Ferrite',1,'--p-alpha']], g:{f:1} };
+  const wa = (CFC-C)/(CFC-a), out = { reg:'α + Fe₃C', tie:[a,CFC], ph:[ph('Ferrite α',a,wa,'--p-alpha'), ph('Cementite Fe₃C',CFC,1-wa,'--p-beta')] };
+  if (C < CA){ out.mc = [['Ferrite',1,'--p-alpha']]; out.g = {f:1}; }
+  else if (C <= CE){ const wp = (C-CA)/(CE-CA); out.mc = [['Proeutectoid ferrite',1-wp,'--p-alpha'],['Pearlite',wp,'--p-dark']]; out.g = {f:1-wp, p:true}; }
+  else { const wc = (C-CE)/(CFC-CE); out.mc = [['Pearlite',1-wc,'--p-dark'],['Proeutectoid cementite',wc,'--p-beta']]; out.g = {f:0, p:true, net:wc}; }
+  return out;
+}
+
+let F = null; const pd = K.$('#pd');
+function drawPD(){
+  const f = F = K.frame(pd, { x:[0,2.1], y:[400,1150], xlab:'Carbon content (wt% C)', ylab:'Temperature (°C)', m:{t:24} });
+  const P = pts => pts.map(([c,T])=>`${f.sx(c).toFixed(1)},${f.sy(T).toFixed(1)}`).join(' ');
+  const A3 = K.range(0, CE, 40).map(c => [c, A3T(c)]), Acm = [[CE,TE],[2.1, TE + (2.1-CE)*(TG-TE)/(CG-CE)]];
+  const sol = K.range(400, TE, 20).map(T => [aC(T), T]);
+  let s = `<defs><pattern id="h1" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--p-liq)" opacity=".35"/><rect width="4" height="8" fill="var(--p-alpha)" opacity=".6"/></pattern>
+    <pattern id="h2" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="8" height="8" fill="var(--p-liq)" opacity=".35"/><rect width="4" height="8" fill="var(--p-beta)" opacity=".55"/></pattern>
+    <pattern id="h3" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--p-alpha)" opacity=".35"/><rect width="3" height="8" fill="var(--p-beta)" opacity=".5"/></pattern></defs>`;
+  s += `<rect x="${f.x0}" y="${f.y1}" width="${f.iw}" height="${f.ih}" fill="var(--p-liq)" opacity=".35"/>`;
+  s += `<polygon points="${P([[0,400],[0,912],[CA,TE],...sol.slice().reverse()])}" fill="var(--p-alpha)" opacity=".6"/>`;
+  s += `<polygon points="${P([[0,912],...A3,[CA,TE]])}" fill="url(#h1)"/>`;
+  s += `<polygon points="${P([[CE,TE],...Acm,[2.1,TE]])}" fill="url(#h2)"/>`;
+  s += `<polygon points="${P([...sol,[2.1,TE],[2.1,400]])}" fill="url(#h3)"/>`;
+  if (st.win){
+    const band = (a,b,txt,col) => `<rect x="${f.x1-6}" y="${f.sy(b)}" width="6" height="${f.sy(a)-f.sy(b)}" fill="var(${col})"/><text class="lbl" x="${f.x1-12}" y="${Math.max(f.y1+14, f.sy(b)+16)}" text-anchor="end" font-size="12" fill="var(${col})">${txt}</text>`;
+    s += band(300,650,'Tempering 300–650 °C','--cool') + band(800,950,'Annealing 800–950 °C','--accent');
+  }
+  const ln = pts => `<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${P(pts)}"/>`;
+  s += ln([[0,912],...A3]) + ln(Acm) + ln([[0,912],[CA,TE]]) + ln(sol) + ln([[CA,TE],[2.1,TE]]);
+  const lab = (t,c,T,a='middle') => `<text class="lbl" x="${f.sx(c)}" y="${f.sy(T)}" text-anchor="${a}" font-weight="700" font-size="15">${t}</text>`;
+  s += lab('γ  austenite', 1.0, 1030) + lab('α + γ', 0.2, 760) + lab('γ + Fe₃C', 1.55, 800) + lab('α + Fe₃C', 1.05, 560);
+  s += `<text class="lbl" x="${f.sx(0.4)}" y="${f.sy(440)}" text-anchor="middle" fill="var(--muted)">ferrite + pearlite</text><text class="lbl" x="${f.sx(1.5)}" y="${f.sy(440)}" text-anchor="middle" fill="var(--muted)">pearlite + cementite</text>`;
+  s += `<text class="lbl" x="${f.sx(0.45)}" y="${f.sy(880)}" fill="var(--muted)">A3</text><text class="lbl" x="${f.sx(1.25)}" y="${f.sy(915)}" fill="var(--muted)">Acm</text><text class="lbl" x="${f.sx(2.05)}" y="${f.sy(TE)-6}" text-anchor="end" fill="var(--muted)">A1 727 °C</text>`;
+  s += `<line x1="${f.sx(CE)}" x2="${f.sx(CE)}" y1="${f.sy(TE)}" y2="${f.y0}" stroke="var(--ink)" stroke-dasharray="2 4" opacity=".6"/><circle cx="${f.sx(CE)}" cy="${f.sy(TE)}" r="5" fill="var(--ink)"/>`;
+  s += `<text class="lbl" x="${f.sx(CE)+6}" y="${f.y0-8}" font-size="12">0.76 eutectoid</text>`;
+  const S2 = state(st.C, st.T), X = f.sx(st.C), Y = f.sy(st.T);
+  let o = `<line x1="${X}" x2="${X}" y1="${f.y1}" y2="${f.y0}" stroke="var(--ink)" stroke-dasharray="3 4" opacity=".5"/>`;
+  if (S2.tie){ const a = S2.tie[0], b = Math.min(S2.tie[1], 2.1), xa = f.sx(a), xb = f.sx(b);
+    o += `<line x1="${xa}" x2="${xb}" y1="${Y}" y2="${Y}" stroke="var(--ink)" stroke-width="3"/><circle cx="${xa}" cy="${Y}" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`;
+    o += S2.tie[1] > 2.1 ? `<text class="lbl" x="${xb-4}" y="${Y-8}" text-anchor="end" font-weight="700">→ Fe₃C at 6.70</text>` : `<circle cx="${xb}" cy="${Y}" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`; }
+  o += `<circle cx="${X}" cy="${Y}" r="8" fill="var(--accent)" stroke="var(--bg)" stroke-width="3"/>`;
+  pd.innerHTML = s + K.axes(f) + o;
+}
+
+// micrograph -----------------------------------------------------------------
+const mic = K.$('#mic'); let cache = null;
+function labels(w){
+  if (cache && cache.w === w) return cache;
+  const n = 7, cell = w/n, r = K.rng(21), seeds = [];
+  for (let j=0;j<n+2;j++) for (let i=0;i<n+2;i++) seeds.push([(i-1+0.15+0.7*r())*cell, (j-1+0.15+0.7*r())*cell, r()*Math.PI, r()]);
+  const lab = new Int16Array(w*w), edge = new Float32Array(w*w), area = new Float64Array(seeds.length);
+  for (let y=0;y<w;y++){ const j = Math.floor(y/cell)+1; for (let x=0;x<w;x++){ const i = Math.floor(x/cell)+1; let b1=1e18,b2=1e18,k=0;
+    for (let jj=j-1;jj<=j+1;jj++) for (let ii=i-1;ii<=i+1;ii++){ const q = jj*(n+2)+ii, sd = seeds[q]; if (!sd) continue; const d=(sd[0]-x)**2+(sd[1]-y)**2; if (d<b1){b2=b1;b1=d;k=q;} else if (d<b2) b2=d; }
+    lab[y*w+x]=k; edge[y*w+x]=Math.sqrt(b2)-Math.sqrt(b1); area[k]++; } }
+  const order = seeds.map((s,i)=>i).sort((a,b)=>seeds[a][3]-seeds[b][3]);
+  return cache = { w, seeds, lab, edge, area, order };
+}
+function drawMic(){
+  const dpr = Math.min(2, window.devicePixelRatio||1), w = Math.max(60, Math.round(mic.clientWidth*dpr));
+  if (mic.width !== w){ mic.width = w; mic.height = w; }
+  const L = labels(w), S2 = state(st.C, st.T), g = S2.g, ctx = mic.getContext('2d'), img = ctx.createImageData(w,w), D = img.data;
+  // choose ferrite grains until their area fraction reaches g.f
+  const isF = new Uint8Array(L.seeds.length); let acc = 0, tot = w*w;
+  if (g.f) for (const k of L.order){ if (acc/tot >= g.f - 1e-6) break; isF[k] = 1; acc += L.area[k]; }
+  const net = g.net ? 1.2*dpr + g.net*40*dpr : 0, lam = 5*dpr;
+  for (let p=0;p<w*w;p++){ const k = L.lab[p], e = L.edge[p], x = p % w, y = (p/w)|0; let v;
+    if (net && e < net) v = [236,236,232];
+    else if (e < 1.1*dpr) v = [40,40,44];
+    else if (g.aus) v = isF[k] ? [238,240,242] : [214,206,196];
+    else if (isF[k]) v = [236,238,240];
+    else if (g.p){ const a = L.seeds[k][2], ph = (x*Math.cos(a)+y*Math.sin(a))/lam; v = (ph - Math.floor(ph)) < 0.2 ? [200,198,192] : [62,60,64]; }
+    else v = [236,238,240];
+    D[p*4]=v[0]; D[p*4+1]=v[1]; D[p*4+2]=v[2]; D[p*4+3]=255; }
+  ctx.putImageData(img,0,0);
+  K.$('#miccap').textContent = g.aus ? 'At temperature (schematic): austenite grains, shaded warm' + (g.f ? ', with ferrite forming' : '') + (g.net ? ' and cementite on the boundaries' : '') + '.'
+    : 'Schematic optical micrograph after a nital etch: ferrite light, pearlite dark lamellae' + (g.net ? ', cementite as a light network.' : '.');
+}
+
+function panels(){
+  const S2 = state(st.C, st.T);
+  const bar = ([n,w,c]) => `<div class="bar"><span>${n}</span><div class="t"><span style="width:${(w*100).toFixed(1)}%;background:var(${c})"></span></div><span class="n">${(w*100).toFixed(1)}%</span></div>`;
+  K.$('#phb').innerHTML = S2.ph.map(p => bar([`${p.n}<br><span class="note">${K.fmt(p.c,3)} wt% C</span>`, p.w, p.col])).join('');
+  K.$('#mcb').innerHTML = S2.mc.map(bar).join('');
+  const pear = S2.mc.find(m => m[0]==='Pearlite');
+  K.$('#figs').innerHTML = [['Region', S2.reg, '', 'hot'], ['Carbon', K.fmt(st.C,3), 'wt%', ''], ['Pearlite', pear ? (pear[1]*100).toFixed(0) : '—', pear?'%':'', ''],
+    ['Type', st.C < 0.76 - 0.005 ? 'Hypoeutectoid' : st.C > 0.765 ? 'Hypereutectoid' : 'Eutectoid', '', '']]
+      .map(([k,v,u,c])=>`<div class="fv ${c}"><div class="k">${k}</div><div class="v"${String(v).length>11?' style="font-size:19px"':''}>${v}<span class="u">${u}</span></div></div>`).join('');
+  K.$('#lever').innerHTML = S2.tie ? `Tie line from ${K.fmt(S2.tie[0],3)} to ${K.fmt(S2.tie[1],3)} wt% C at ${st.T} °C.` : 'Single-phase region.';
+  K.$('#cls tbody').innerHTML = CLS.map(([n,a,b,u]) => `<tr class="${st.C>=a && st.C<=b ? 'on':''}"><td>${n}</td><td class="num">${a}–${b}</td><td>${u}</td></tr>`).join('');
+}
+const draw = () => { drawPD(); drawMic(); panels(); };
+const sC = K.slider('C', v => { st.C = v; draw(); }, v => `${v.toFixed(2)} wt%`);
+const sT = K.slider('T', v => { st.T = v; draw(); }, v => `${v} °C`);
+K.seg('lab', v => {}); K.$('#lab').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ stop(); sC.set(+b.dataset.c); sT.set(650); } });
+K.$('#win').addEventListener('change', e => { st.win = e.target.checked; drawPD(); });
+K.drag(pd, () => F, (c, T) => { stop(); sC.set(Math.round(Math.max(0, Math.min(2.1, c))*100)/100); sT.set(Math.round(Math.max(400, Math.min(1150, T)))); });
+function stop(){ cancelAnimationFrame(st.anim); st.anim = 0; K.$('#cool').textContent = 'Austenitise, then cool slowly'; }
+K.$('#cool').addEventListener('click', () => {
+  if (st.anim) return stop(); if (K.reduced()){ sT.set(600); return; }
+  const top = Math.min(1150, Math.max(A3T(Math.min(st.C, CE)), st.C > CE ? TE + (st.C-CE)*(TG-TE)/(CG-CE) : 0) + 40);
+  const t0 = performance.now(), dur = 8000; K.$('#cool').textContent = 'Stop';
+  const step = now => { const u = Math.min(1,(now-t0)/dur); sT.set(Math.round(top - u*(top-550))); st.anim = u < 1 ? requestAnimationFrame(step) : (stop(),0); };
+  st.anim = requestAnimationFrame(step); });
+sC.upd(); sT.upd(); draw();
+K.watch(pd, drawPD); K.watch(mic, () => { cache = null; drawMic(); });
+}
+</script>
+</body>
+</html>
