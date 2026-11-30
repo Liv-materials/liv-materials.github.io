@@ -24,14 +24,12 @@ TODAY = datetime.date.today().strftime('%d %B %Y')
 HOME = dict(
     title='Materials Science and Engineering · University of Liverpool',
     crumb='School of Engineering · University of Liverpool',
-    h1='Materials Science and Engineering',
-    lede=('Welcome. This site collects interactive teaching resources for '
-          'Materials Science and Engineering students in the School of Engineering '
+    h1='Materials Science and Engineering @ Liverpool',
+    lede=('Welcome. This site provides interactive teaching resources for '
+          'students studying materials in the School of Engineering '
           'at the University of Liverpool.'),
-    intro=('Each module below has its own set of live simulations: models from the '
-           'lectures that you can explore by moving sliders and watching the plots '
-           'respond. They run in any web browser, on a laptop or a phone, with nothing '
-           'to install. Use them alongside your lectures, tutorials and labs.'),
+    intro=('Each module below includes a set of resources to support your learning. '
+           'Use them alongside your lectures, tutorials and labs.'),
 )
 
 
