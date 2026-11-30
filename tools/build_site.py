@@ -65,7 +65,8 @@ def card(href, tag, title, desc, go):
 def render(out, title, desc, crumb, h1, lede, body):
     page = TEMPLATE.replace('/*THEME*/', THEME)
     for key, val in dict(TITLE=e(title), DESC=e(desc), CRUMB=crumb, H1=e(h1),
-                         LEDE=e(lede), BODY=body, DATE=TODAY).items():
+                         LEDE=e(lede), BODY=body, DATE=TODAY,
+                         YEAR=str(datetime.date.today().year)).items():
         page = page.replace(f'<!--{key}-->', val)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding='utf-8')
