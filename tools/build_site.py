@@ -22,9 +22,9 @@ THEME = (root / 'common/site-theme.css').read_text(encoding='utf-8')
 TODAY = datetime.date.today().strftime('%d %B %Y')
 
 HOME = dict(
-    title='Materials Science and Engineering · University of Liverpool',
+    title='Materials Engineering · University of Liverpool',
     crumb='School of Engineering · University of Liverpool',
-    h1='Materials Science and Engineering @ Liverpool',
+    h1='Materials Engineering @ Liverpool',
     lede=('Welcome. This site provides interactive teaching resources for '
           'students studying materials in the School of Engineering '
           'at the University of Liverpool.'),
@@ -99,7 +99,7 @@ def build_module(mdir):
     render(site / slug / 'index.html',
            title=f'{code} {cfg["title"]} · Liverpool Materials',
            desc=cfg['summary'],
-           crumb=f'<a href="../">Materials Science and Engineering</a> · {e(code)}',
+           crumb=f'<a href="../">Materials Engineering</a> · {e(code)}',
            h1=cfg['title'],
            lede=cfg['lede'], body='\n'.join(blocks))
     return dict(slug=slug, code=code, title=cfg['title'], summary=cfg['summary'], n=total)
